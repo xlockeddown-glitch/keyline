@@ -141,9 +141,9 @@
    "origin": "local",
    "url": "/streets/v2/nashville.7eccff252a.json.gz",
    "overlay": {
-    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/nashville-overlay.2d00c13cffd0e526b3a3e620955ef9549cdea4553d58f90af48d2946ca8a2912.webp",
-    "sha256": "2d00c13cffd0e526b3a3e620955ef9549cdea4553d58f90af48d2946ca8a2912",
-    "bytes": 252980,
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/nashville-overlay.42aa37edd5747c449e0e74204953914fd3bc4b5679e25edf3cdf01eb327e99cb.webp",
+    "sha256": "42aa37edd5747c449e0e74204953914fd3bc4b5679e25edf3cdf01eb327e99cb",
+    "bytes": 258626,
     "w": 2737,
     "h": 2577,
     "bounds": {

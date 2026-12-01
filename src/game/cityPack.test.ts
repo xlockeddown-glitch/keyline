@@ -50,8 +50,10 @@ const DENVER_OVERLAY_SHA_198 = "bba1c8a640dc514bd3f04033c7fda504727a16d18e77ce1c
 const DENVER_OVERLAY_BYTES_198 = 218_124;
 const DENVER_OVERLAY_SHA = "cb351dd3d7267b85a767edb699ffe3a4c0ed68db452493689739bf2cf1bdd64a";
 const DENVER_OVERLAY_BYTES = 262_080;
-const NASHVILLE_OVERLAY_SHA = "2d00c13cffd0e526b3a3e620955ef9549cdea4553d58f90af48d2946ca8a2912";
-const NASHVILLE_OVERLAY_BYTES = 252_980;
+const NASHVILLE_OVERLAY_SHA_199 = "2d00c13cffd0e526b3a3e620955ef9549cdea4553d58f90af48d2946ca8a2912";
+const NASHVILLE_OVERLAY_BYTES_199 = 252_980;
+const NASHVILLE_OVERLAY_SHA = "42aa37edd5747c449e0e74204953914fd3bc4b5679e25edf3cdf01eb327e99cb";
+const NASHVILLE_OVERLAY_BYTES = 258_626;
 const HOST = "https://xlockeddown-glitch.github.io/keyline-packs/v2/";
 const pack = read(`src/game/fixtures/packs/${philly.file}`);
 const phillyPin = cityPin(philly)!;
@@ -905,16 +907,29 @@ test("0.1.206: the changelog line, and the Gemini-painted Denver pin still holds
   assert.equal(manifest.cities.philly!.overlay!.bytes, 259_144);
 });
 
-test("0.1.207: version 0.1.207 / k1207a everywhere, and Denver stays the Gemini-painted pin", () => {
+test("0.1.207: the changelog line still holds", () => {
+  // 0.1.208: the live version moved on; the current-version pins live in the newest slice's test.
   const v = readFileSync(new URL("src/version.ts", root), "utf8");
-  assert.match(v, /APP_VERSION = "0\.1\.207"/);
-  assert.match(v, /PUBLISH_STAMP = "k1207a"/);
-  assert.match(v, /\n\/\/ 0\.1\.207: picture-clue lamps — [^\n]*\(k1207a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.207: picture-clue lamps — [^\n]*\(k1207a\)\.\n/);
+});
+
+test("0.1.208: version 0.1.208 / k1208a everywhere, and Nashville is the Gemini-painted pin", () => {
+  const v = readFileSync(new URL("src/version.ts", root), "utf8");
+  assert.match(v, /APP_VERSION = "0\.1\.208"/);
+  assert.match(v, /PUBLISH_STAMP = "k1208a"/);
+  assert.match(v, /\n\/\/ 0\.1\.208: Gemini-painted Nashville overlay — [^\n]*\(k1208a\)\.\n$/);
   const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as { version: string };
-  assert.equal(pkg.version, "0.1.207");
+  assert.equal(pkg.version, "0.1.208");
   const lock = JSON.parse(readFileSync(new URL("package-lock.json", root), "utf8")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.207");
-  assert.equal(lock.packages[""]!.version, "0.1.207");
+  assert.equal(lock.version, "0.1.208");
+  assert.equal(lock.packages[""]!.version, "0.1.208");
+  assert.equal(manifest.cities.nashville!.overlay!.sha256, NASHVILLE_OVERLAY_SHA);
+  assert.equal(manifest.cities.nashville!.overlay!.bytes, NASHVILLE_OVERLAY_BYTES);
+  assert.equal(manifest.cities.nashville!.overlay!.w, 2737);
+  assert.equal(manifest.cities.nashville!.overlay!.h, 2577);
+  assert.ok(manifest.cities.nashville!.overlay!.bytes <= 262_144);
+  assert.notEqual(manifest.cities.nashville!.overlay!.sha256, NASHVILLE_OVERLAY_SHA_199);
+  assert.notEqual(manifest.cities.nashville!.overlay!.bytes, NASHVILLE_OVERLAY_BYTES_199);
   assert.equal(manifest.cities.denver!.overlay!.sha256, DENVER_OVERLAY_SHA);
   assert.equal(manifest.cities.denver!.overlay!.bytes, DENVER_OVERLAY_BYTES);
   assert.equal(manifest.cities.boston!.overlay!.sha256, BOSTON_OVERLAY_SHA);
