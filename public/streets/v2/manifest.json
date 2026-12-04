@@ -78,7 +78,19 @@
    "sha256": "5df9116318ac91e5008413ddd2ccfeeea7dbf1226cc51e7594659f7ef9756d32",
    "origin": "local",
    "url": "/streets/v2/chicago.16beb10673.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/chicago-overlay.d951a0f973d7cf4d83e8a6c79687d548d62fe166c5e71c703ceaf5f8460cbbfa.webp",
+    "sha256": "d951a0f973d7cf4d83e8a6c79687d548d62fe166c5e71c703ceaf5f8460cbbfa",
+    "bytes": 256942,
+    "w": 956,
+    "h": 1925,
+    "bounds": {
+     "nw": [41.95648, -87.68816],
+     "ne": [41.95648, -87.57214],
+     "se": [41.78252, -87.57214],
+     "sw": [41.78252, -87.68816]
+    }
+   }
   },
   "denver": {
    "file": "denver.1adef533df.json.gz",

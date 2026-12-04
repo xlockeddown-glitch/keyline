@@ -1,0 +1,87 @@
+{
+  "image": {
+    "w": 956,
+    "h": 1925
+  },
+  "anchors": [
+    {
+      "name": "Cloud Gate",
+      "lat": 41.8827,
+      "lng": -87.6233,
+      "px": 534.44,
+      "py": 817.07,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Willis Tower",
+      "lat": 41.8789,
+      "lng": -87.6359,
+      "px": 430.62,
+      "py": 859.13,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Wrigley Field",
+      "lat": 41.9484,
+      "lng": -87.6553,
+      "px": 270.77,
+      "py": 89.53,
+      "shift_img_px": [
+        0,
+        0
+      ],
+      "osm": "r17379974"
+    },
+    {
+      "name": "Soldier Field",
+      "lat": 41.86245,
+      "lng": -87.61672,
+      "px": 588.66,
+      "py": 1041.16,
+      "shift_img_px": [
+        0,
+        0
+      ],
+      "osm": "w24587933"
+    },
+    {
+      "name": "Art Institute of Chicago",
+      "lat": 41.8796,
+      "lng": -87.6237,
+      "px": 531.15,
+      "py": 851.38,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Chicago Union Station",
+      "lat": 41.8786,
+      "lng": -87.6394,
+      "px": 401.78,
+      "py": 862.45,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "McCormick Place",
+      "lat": 41.852,
+      "lng": -87.6166,
+      "px": 589.65,
+      "py": 1156.78,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}

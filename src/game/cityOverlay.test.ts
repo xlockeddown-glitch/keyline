@@ -17,7 +17,7 @@ const L = (await import("leaflet")).default;
 const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("public/streets/v2/manifest.json", root), "utf8")) as { cities: Record<string, CityEntry> };
 type Anchors = { image: { w: number; h: number }; anchors: { name: string; lat: number; lng: number; px: number; py: number }[] };
-/** 0.1.189 / 0.1.194 / 0.1.195 / 0.1.196 / 0.1.198 / 0.1.199: Austin, New Orleans, Boston, Seattle, Denver and Nashville join Philly (graphs bundled, overlays on the pack host); each city has its own box, anchors and anchor name. */
+/** 0.1.189 / 0.1.194 / 0.1.195 / 0.1.196 / 0.1.198 / 0.1.199: Austin, New Orleans, Boston, Seattle, Denver, Nashville and Chicago join Philly (graphs bundled, overlays on the pack host); each city has its own box, anchors and anchor name. */
 const CASES = [
   { id: "philly", file: "philly-overlay-anchors.json", main: "Philadelphia City Hall", box: { nw: [39.97751, -75.198], ne: [39.97751, -75.13056], se: [39.92448, -75.13056], sw: [39.92448, -75.198] }, wh: [2222, 2280] },
   { id: "austin", file: "austin-overlay-anchors.json", main: "Texas State Capitol", box: { nw: [30.32908, -97.78296], ne: [30.32908, -97.71664], se: [30.21082, -97.71664], sw: [30.21082, -97.78296] }, wh: [1838, 3794] },
@@ -26,6 +26,7 @@ const CASES = [
   { id: "seattle", file: "seattle-overlay-anchors.json", main: "Space Needle", box: { nw: [47.63744, -122.37189], ne: [47.63744, -122.30572], se: [47.58328, -122.30572], sw: [47.58328, -122.37189] }, wh: [2181, 2647] },
   { id: "denver", file: "denver-overlay-anchors.json", main: "Colorado State Capitol", box: { nw: [39.76855, -105.02973], ne: [39.76855, -104.95594], se: [39.7239, -104.95594], sw: [39.7239, -105.02973] }, wh: [2432, 1914] },
   { id: "nashville", file: "nashville-overlay-anchors.json", main: "Tennessee State Capitol", box: { nw: [36.18158, -86.81392], ne: [36.18158, -86.75518], se: [36.13693, -86.75518], sw: [36.13693, -86.81392] }, wh: [2737, 2577] },
+  { id: "chicago", file: "chicago-overlay-anchors.json", main: "Cloud Gate", box: { nw: [41.95648, -87.68816], ne: [41.95648, -87.57214], se: [41.78252, -87.57214], sw: [41.78252, -87.68816] }, wh: [956, 1925] },
 ] as const;
 
 /** The default view: where the map opens (GameMap: setView(city.start ?? city.spawn, 16)), on a phone. */
