@@ -389,3 +389,26 @@ test("0.1.160 the vault sprites ship as RGBA webp, sized for 3x screens", () => 
   assert.ok(Math.abs(w / h - HEARTH_SPRITE.w / HEARTH_SPRITE.h) < 0.02, `hearth: aspect ${w}x${h}`);
   assert.ok(bytes < 80_000, `hearth: ${bytes} bytes`);
 });
+
+test("0.1.211 brass-and-enamel vaults, keys and Hearth: version pins, same canvases, flat sprites, no art in code", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.211"/);
+  assert.match(v, /PUBLISH_STAMP = "k1211a"/);
+  assert.match(v, /\n\/\/ 0\.1\.211: brass-and-enamel vaults and keys \(art only[^\n]*\(k1211a\)\.\n$/);
+  const pkg = JSON.parse(read("../../package.json")) as { version: string };
+  assert.equal(pkg.version, "0.1.211");
+  const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
+  assert.equal(lock.version, "0.1.211");
+  assert.equal(lock.packages[""]!.version, "0.1.211");
+  for (const tier of TIERS) {
+    const vault = webp(`../../public/sprites/vaults/${tier}.webp`);
+    assert.deepEqual([vault.w, vault.h], [276, 288], `${tier} vault canvas`);
+    assert.ok(vault.bytes < 30_000, `${tier} vault ${vault.bytes} B`);
+    const key = webp(`../../public/sprites/keys/${tier}.webp`);
+    assert.equal(key.h, 160, `${tier} key height`);
+    assert.ok(key.w >= 70 && key.w <= 90 && key.bytes < 8_000, `${tier} key ${key.w}x${key.h} ${key.bytes} B`);
+  }
+  const hearth = webp("../../public/sprites/vaults/hearth.webp");
+  assert.deepEqual([hearth.w, hearth.h], [354, 384]);
+  assert.ok(hearth.bytes <= 30_000, `hearth ${hearth.bytes} B`);
+});
