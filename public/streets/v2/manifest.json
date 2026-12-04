@@ -154,7 +154,19 @@
    "sha256": "95e935b6911d4c2b02f63c36dbb6d463a5a7205d57935cb9e13d8787ec177893",
    "origin": "local",
    "url": "/streets/v2/london.c904a461d5.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/london-overlay.86d3b19801e92963e49bf3dfd4cf7f72d16aade9455806a4db26460378dedab3.webp",
+    "sha256": "86d3b19801e92963e49bf3dfd4cf7f72d16aade9455806a4db26460378dedab3",
+    "bytes": 255454,
+    "w": 1551,
+    "h": 965,
+    "bounds": {
+     "nw": [51.54008, -0.1919],
+     "ne": [51.54008, -0.05881],
+     "se": [51.48852, -0.05881],
+     "sw": [51.48852, -0.1919]
+    }
+   }
   },
   "nashville": {
    "file": "nashville.7eccff252a.json.gz",

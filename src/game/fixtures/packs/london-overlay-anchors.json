@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 1551,
+    "h": 965
+  },
+  "anchors": [
+    {
+      "name": "Big Ben (Elizabeth Tower)",
+      "lat": 51.50073,
+      "lng": -0.12463,
+      "px": 783.95,
+      "py": 736.58,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "St Paul's Cathedral",
+      "lat": 51.51381,
+      "lng": -0.0983,
+      "px": 1090.79,
+      "py": 491.81,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Tower of London (White Tower)",
+      "lat": 51.5081,
+      "lng": -0.076,
+      "px": 1350.67,
+      "py": 598.67,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "British Museum",
+      "lat": 51.5194,
+      "lng": -0.127,
+      "px": 756.33,
+      "py": 387.18,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Buckingham Palace",
+      "lat": 51.5014,
+      "lng": -0.1419,
+      "px": 582.69,
+      "py": 724.04,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "London Eye",
+      "lat": 51.5033,
+      "lng": -0.1196,
+      "px": 842.57,
+      "py": 688.49,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Tower Bridge",
+      "lat": 51.5055,
+      "lng": -0.0754,
+      "px": 1357.66,
+      "py": 647.32,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Lord's Cricket Ground",
+      "lat": 51.5294,
+      "lng": -0.1728,
+      "px": 222.59,
+      "py": 199.98,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Royal Albert Hall",
+      "lat": 51.501,
+      "lng": -0.1774,
+      "px": 168.98,
+      "py": 731.52,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}
