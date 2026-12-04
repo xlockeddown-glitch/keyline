@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 2193,
+    "h": 2486
+  },
+  "anchors": [
+    {
+      "name": "Old Main",
+      "lat": 32.23188,
+      "lng": -110.95344,
+      "px": 881.13,
+      "py": 194.29,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Arizona Stadium",
+      "lat": 32.22896,
+      "lng": -110.949,
+      "px": 942.65,
+      "py": 242.12,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "McKale Center",
+      "lat": 32.2304,
+      "lng": -110.94599,
+      "px": 984.35,
+      "py": 218.53,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Old Pima County Courthouse",
+      "lat": 32.22312,
+      "lng": -110.97311,
+      "px": 608.62,
+      "py": 337.78,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Hotel Congress",
+      "lat": 32.22227,
+      "lng": -110.96665,
+      "px": 698.12,
+      "py": 351.7,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fox Tucson Theatre",
+      "lat": 32.22198,
+      "lng": -110.97161,
+      "px": 629.4,
+      "py": 356.45,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "St. Augustine Cathedral",
+      "lat": 32.21939,
+      "lng": -110.97141,
+      "px": 632.17,
+      "py": 398.87,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Tucson Convention Center",
+      "lat": 32.21787,
+      "lng": -110.97429,
+      "px": 592.27,
+      "py": 423.77,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Hi Corbett Field",
+      "lat": 32.21321,
+      "lng": -110.9197,
+      "px": 1348.58,
+      "py": 500.09,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}

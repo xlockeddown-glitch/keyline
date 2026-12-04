@@ -376,7 +376,19 @@
    "sha256": "8c7586f5407eafc74abf4cc1fcb0a3c6d8eac9d5ad9c6786cb237f4538bb6067",
    "origin": "local",
    "url": "/streets/v2/tucson.5da317f211.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/tucson-overlay.bc1171573ba518253f98c1742434d211041793189323394f945e1dd9aa7f8a8f.webp",
+    "sha256": "bc1171573ba518253f98c1742434d211041793189323394f945e1dd9aa7f8a8f",
+    "bytes": 259504,
+    "w": 2193,
+    "h": 2486,
+    "bounds": {
+     "nw": [32.24374, -111.01704],
+     "ne": [32.24374, -110.85875],
+     "se": [32.09187, -110.85875],
+     "sw": [32.09187, -111.01704]
+    }
+   }
   }
  }
 }
