@@ -437,14 +437,20 @@ test("0.1.216 Detroit Gemini overlay: the changelog line still holds", () => {
   assert.match(v, /\n\/\/ 0\.1\.216: Gemini-painted Detroit overlay — [^\n]*\(k1216a\)\.\n/);
 });
 
-test("0.1.217 version pins: 0.1.217 / k1217a everywhere (Tucson Gemini overlay)", () => {
+test("0.1.217 Tucson Gemini overlay: the changelog line still holds", () => {
+  // 0.1.218: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.217"/);
-  assert.match(v, /PUBLISH_STAMP = "k1217a"/);
-  assert.match(v, /\n\/\/ 0\.1\.217: Gemini-painted Tucson overlay — [^\n]*\(k1217a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.217: Gemini-painted Tucson overlay — [^\n]*\(k1217a\)\.\n/);
+});
+
+test("0.1.218 version pins: 0.1.218 / k1218a everywhere (Temple Gemini overlay)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.218"/);
+  assert.match(v, /PUBLISH_STAMP = "k1218a"/);
+  assert.match(v, /\n\/\/ 0\.1\.218: Gemini-painted Temple overlay — [^\n]*\(k1218a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.217");
+  assert.equal(pkg.version, "0.1.218");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.217");
-  assert.equal(lock.packages[""]!.version, "0.1.217");
+  assert.equal(lock.version, "0.1.218");
+  assert.equal(lock.packages[""]!.version, "0.1.218");
 });

@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 2638,
+    "h": 2014
+  },
+  "anchors": [
+    {
+      "name": "Santa Fe Depot",
+      "lat": 31.09574,
+      "lng": -97.3454,
+      "px": 2182.49,
+      "py": 1036.3,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Temple City Hall",
+      "lat": 31.09732,
+      "lng": -97.34162,
+      "px": 2234.86,
+      "py": 1010.73,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Temple Post Office",
+      "lat": 31.10094,
+      "lng": -97.3391,
+      "px": 2269.77,
+      "py": 952.14,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Baylor Scott & White Medical Center",
+      "lat": 31.07753,
+      "lng": -97.36389,
+      "px": 1926.34,
+      "py": 1330.99,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Wildcat Stadium",
+      "lat": 31.10467,
+      "lng": -97.35504,
+      "px": 2048.95,
+      "py": 891.77,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Temple College Library",
+      "lat": 31.0706,
+      "lng": -97.35054,
+      "px": 2111.29,
+      "py": 1443.12,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Cultural Activities Center",
+      "lat": 31.12523,
+      "lng": -97.33264,
+      "px": 2359.27,
+      "py": 558.95,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Bell County Courthouse",
+      "lat": 31.056,
+      "lng": -97.4636,
+      "px": 545.0,
+      "py": 1679.33,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Crusader Stadium",
+      "lat": 31.06736,
+      "lng": -97.46683,
+      "px": 500.25,
+      "py": 1495.54,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}
