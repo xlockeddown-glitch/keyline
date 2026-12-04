@@ -60,6 +60,8 @@ const NYC_OVERLAY_SHA = "4fba805229a0f902f961241f0f3d74a659a0f42fdb7a90e1d22523e
 const NYC_OVERLAY_BYTES = 256_654;
 const SF_OVERLAY_SHA = "38d9298e199a685925c2e848574b913036542ed15221cdc1aa30065f6ce380de";
 const SF_OVERLAY_BYTES = 258_370;
+const LA_OVERLAY_SHA = "fbd9675599b5ae24f09ed474329e38853736d07641fedb8d867bbbf3988d16bd";
+const LA_OVERLAY_BYTES = 258_218;
 const HOST = "https://xlockeddown-glitch.github.io/keyline-packs/v2/";
 const pack = read(`src/game/fixtures/packs/${philly.file}`);
 const phillyPin = cityPin(philly)!;
@@ -204,7 +206,7 @@ test("manifest: one field shape for all 16 cities; local pins match public/stree
     if (id === "philly") continue;
     assert.equal(e.origin, "local", `${id} is bundled`);
     assert.equal(e.url, `/streets/v2/${e.file}`);
-    if (id === "austin" || id === "nola" || id === "boston" || id === "seattle" || id === "denver" || id === "nashville" || id === "chicago" || id === "nyc" || id === "sf") assert.ok(e.overlay, `${id} pins an overlay: its graph stays bundled, the painted layer is on the pack host`);
+    if (id === "austin" || id === "nola" || id === "boston" || id === "seattle" || id === "denver" || id === "nashville" || id === "chicago" || id === "nyc" || id === "sf" || id === "la") assert.ok(e.overlay, `${id} pins an overlay: its graph stays bundled, the painted layer is on the pack host`);
     else assert.equal(e.overlay, null, `${id} has no overlay`);
     const bytes = read(`public/streets/v2/${e.file}`);
     assert.equal(bytes.length, e.gz, `${id} gz length`);
@@ -229,8 +231,8 @@ test("manifest: one field shape for all 16 cities; local pins match public/stree
     bounds: { nw: [39.97751, -75.198], ne: [39.97751, -75.13056], se: [39.92448, -75.13056], sw: [39.92448, -75.198] },
   });
 
-  const stray = filesUnder(new URL("public/", root)).filter((f) => /^philly.*\.json\.gz$/.test(f) || f.startsWith("philly-overlay") || f.startsWith("austin-overlay") || f.startsWith("nola-overlay") || f.startsWith("boston-overlay") || f.startsWith("seattle-overlay") || f.startsWith("denver-overlay") || f.startsWith("nashville-overlay") || f.startsWith("chicago-overlay") || f.startsWith("nyc-overlay") || f.startsWith("sf-overlay"));
-  assert.deepEqual(stray, [], "no philly*.json.gz and no philly-/austin-/nola-/boston-/seattle-/denver-/nashville-/chicago-/nyc-/sf-overlay* anywhere under public/");
+  const stray = filesUnder(new URL("public/", root)).filter((f) => /^philly.*\.json\.gz$/.test(f) || f.startsWith("philly-overlay") || f.startsWith("austin-overlay") || f.startsWith("nola-overlay") || f.startsWith("boston-overlay") || f.startsWith("seattle-overlay") || f.startsWith("denver-overlay") || f.startsWith("nashville-overlay") || f.startsWith("chicago-overlay") || f.startsWith("nyc-overlay") || f.startsWith("sf-overlay") || f.startsWith("la-overlay"));
+  assert.deepEqual(stray, [], "no philly*.json.gz and no philly-/austin-/nola-/boston-/seattle-/denver-/nashville-/chicago-/nyc-/sf-/la-overlay* anywhere under public/");
 
   // 0.1.189: Austin keeps its bundled graph (origin local); only the painted overlay is remote.
   const austin = manifest.cities.austin!;
@@ -357,6 +359,20 @@ test("manifest: one field shape for all 16 cities; local pins match public/stree
     bounds: { nw: [37.81704, -122.48053], ne: [37.81704, -122.37901], se: [37.74632, -122.37901], sw: [37.74632, -122.48053] },
   });
   assert.ok(sf.overlay!.bytes <= 262_144, "the pack overlay cap (256 KiB) holds for San Francisco too");
+
+  // 0.1.213: Los Angeles keeps its bundled graph (origin local); only the painted overlay is remote.
+  const la = manifest.cities.la!;
+  assert.equal(la.origin, "local");
+  assert.equal(la.url, `/streets/v2/${la.file}`);
+  assert.deepEqual(la.overlay, {
+    url: `${HOST}la-overlay.${LA_OVERLAY_SHA}.webp`,
+    sha256: LA_OVERLAY_SHA,
+    bytes: LA_OVERLAY_BYTES,
+    w: 2655,
+    h: 2413,
+    bounds: { nw: [34.12746, -118.37046], ne: [34.12746, -118.20932], se: [34.00612, -118.20932], sw: [34.00612, -118.37046] },
+  });
+  assert.ok(la.overlay!.bytes <= 262_144, "the pack overlay cap (256 KiB) holds for Los Angeles too");
 });
 
 test("the pack fetch is a simple CORS GET: mode cors, credentials omit, no headers; a bundled city stays a plain same-origin GET", async () => {
@@ -595,7 +611,7 @@ test("a fetch that exceeds the 15 s timeout is a failed attempt and is retried o
   }
 });
 
-test("overlay renders only in Philly, Austin, New Orleans, Boston, Seattle, Denver, Nashville, Chicago, New York and San Francisco", async () => {
+test("overlay renders only in Philly, Austin, New Orleans, Boston, Seattle, Denver, Nashville, Chicago, New York, San Francisco and Los Angeles", async () => {
   // The real overlay bytes live on the pack host only; a stand-in file pinned the same way exercises the path.
   const art = new TextEncoder().encode("RIFF....WEBPVP8L stand-in overlay bytes");
   const man = JSON.parse(manifestText) as typeof manifest;
@@ -629,6 +645,9 @@ test("overlay renders only in Philly, Austin, New Orleans, Boston, Seattle, Denv
   const osf = man.cities.sf!.overlay!; // 0.1.212
   osf.sha256 = sha(art);
   osf.bytes = art.length;
+  const ola = man.cities.la!.overlay!; // 0.1.213
+  ola.sha256 = sha(art);
+  ola.bytes = art.length;
   const h = harness({ manifest: JSON.stringify(man) });
   const made: { url: string; bounds: unknown; options: Record<string, unknown>; on: unknown; removed: boolean }[] = [];
   const L = {
@@ -642,7 +661,7 @@ test("overlay renders only in Philly, Austin, New Orleans, Boston, Seattle, Denv
   try {
     h.remote.set(o.url, art);
     for (const id of Object.keys(CITIES)) {
-      if (id === "philly" || id === "austin" || id === "nola" || id === "boston" || id === "seattle" || id === "denver" || id === "nashville" || id === "chicago" || id === "nyc" || id === "sf") continue;
+      if (id === "philly" || id === "austin" || id === "nola" || id === "boston" || id === "seattle" || id === "denver" || id === "nashville" || id === "chicago" || id === "nyc" || id === "sf" || id === "la") continue;
       assert.equal(await h.clock.run(mountCityOverlay(L, map, id)), null, `${id}: no overlay`);
     }
     assert.equal(made.length, 0, "no other city creates an overlay");
@@ -656,6 +675,17 @@ test("overlay renders only in Philly, Austin, New Orleans, Boston, Seattle, Denv
     assert.equal(h.to(ochi.url).length, 0);
     assert.equal(h.to(onyc.url).length, 0);
     assert.equal(h.to(osf.url).length, 0);
+    assert.equal(h.to(ola.url).length, 0);
+
+    // 0.1.213: Los Angeles (bundled graph, remote overlay) mounts its own, over its own box.
+    h.remote.set(ola.url, art);
+    const dropLa = await h.clock.run(mountCityOverlay(L, map, "la"));
+    assert.equal(made.length, 1);
+    assert.deepEqual(made[0]!.bounds, [[34.00612, -118.37046], [34.12746, -118.20932]]);
+    assert.deepEqual(made[0]!.options, { interactive: false, className: "city-overlay", opacity: 0.9, zIndex: -1 });
+    dropLa!();
+    assert.equal(made[0]!.removed, true);
+    made.length = 0;
 
     // 0.1.212: San Francisco (bundled graph, remote overlay) mounts its own, over its own box.
     h.remote.set(osf.url, art);
@@ -1051,8 +1081,9 @@ test("0.1.210: the changelog line still holds, and New York is the Gemini-painte
 });
 
 test("0.1.212: San Francisco is the Gemini-painted pin with the redone Oracle Park", () => {
+  // 0.1.213: the changelog moved on; the 0.1.212 line still holds but is no longer the last one.
   const v = readFileSync(new URL("src/version.ts", root), "utf8");
-  assert.match(v, /\n\/\/ 0\.1\.212: Gemini-painted San Francisco overlay — [^\n]*\(k1212a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.212: Gemini-painted San Francisco overlay — [^\n]*\(k1212a\)\.\n/);
   assert.equal(manifest.cities.sf!.overlay!.sha256, SF_OVERLAY_SHA);
   assert.equal(manifest.cities.sf!.overlay!.bytes, SF_OVERLAY_BYTES);
   assert.equal(manifest.cities.sf!.overlay!.w, 1989);
@@ -1060,4 +1091,16 @@ test("0.1.212: San Francisco is the Gemini-painted pin with the redone Oracle Pa
   assert.ok(manifest.cities.sf!.overlay!.bytes <= 262_144);
   assert.equal(manifest.cities.nyc!.overlay!.sha256, NYC_OVERLAY_SHA);
   assert.equal(manifest.cities.nyc!.overlay!.bytes, NYC_OVERLAY_BYTES);
+});
+
+test("0.1.213: Los Angeles is the Gemini-painted pin with the grafted stadium bowls", () => {
+  const v = readFileSync(new URL("src/version.ts", root), "utf8");
+  assert.match(v, /\n\/\/ 0\.1\.213: Gemini-painted Los Angeles overlay — [^\n]*\(k1213a\)\.\n$/);
+  assert.equal(manifest.cities.la!.overlay!.sha256, LA_OVERLAY_SHA);
+  assert.equal(manifest.cities.la!.overlay!.bytes, LA_OVERLAY_BYTES);
+  assert.equal(manifest.cities.la!.overlay!.w, 2655);
+  assert.equal(manifest.cities.la!.overlay!.h, 2413);
+  assert.ok(manifest.cities.la!.overlay!.bytes <= 262_144);
+  assert.equal(manifest.cities.sf!.overlay!.sha256, SF_OVERLAY_SHA);
+  assert.equal(manifest.cities.sf!.overlay!.bytes, SF_OVERLAY_BYTES);
 });

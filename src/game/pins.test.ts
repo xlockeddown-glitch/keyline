@@ -407,14 +407,20 @@ test("0.1.211 brass-and-enamel vaults, keys and Hearth: changelog line, same can
   assert.ok(hearth.bytes <= 30_000, `hearth ${hearth.bytes} B`);
 });
 
-test("0.1.212 version pins: 0.1.212 / k1212a everywhere (San Francisco Gemini overlay)", () => {
+test("0.1.212 San Francisco Gemini overlay: the changelog line still holds", () => {
+  // 0.1.213: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.212"/);
-  assert.match(v, /PUBLISH_STAMP = "k1212a"/);
-  assert.match(v, /\n\/\/ 0\.1\.212: Gemini-painted San Francisco overlay — [^\n]*\(k1212a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.212: Gemini-painted San Francisco overlay — [^\n]*\(k1212a\)\.\n/);
+});
+
+test("0.1.213 version pins: 0.1.213 / k1213a everywhere (Los Angeles Gemini overlay)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.213"/);
+  assert.match(v, /PUBLISH_STAMP = "k1213a"/);
+  assert.match(v, /\n\/\/ 0\.1\.213: Gemini-painted Los Angeles overlay — [^\n]*\(k1213a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.212");
+  assert.equal(pkg.version, "0.1.213");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.212");
-  assert.equal(lock.packages[""]!.version, "0.1.212");
+  assert.equal(lock.version, "0.1.213");
+  assert.equal(lock.packages[""]!.version, "0.1.213");
 });

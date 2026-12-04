@@ -1,0 +1,96 @@
+{
+  "image": {
+    "w": 2655,
+    "h": 2413
+  },
+  "anchors": [
+    {
+      "name": "Los Angeles City Hall",
+      "lat": 34.0537,
+      "lng": -118.2427,
+      "px": 2105.02,
+      "py": 1467.22,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Crypto.com Arena",
+      "lat": 34.043,
+      "lng": -118.2673,
+      "px": 1699.7,
+      "py": 1679.96,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Walt Disney Concert Hall",
+      "lat": 34.0553,
+      "lng": -118.2498,
+      "px": 1988.04,
+      "py": 1435.41,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Union Station",
+      "lat": 34.0562,
+      "lng": -118.2365,
+      "px": 2207.17,
+      "py": 1417.51,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Dodger Stadium",
+      "lat": 34.0739,
+      "lng": -118.24,
+      "px": 2149.51,
+      "py": 1065.53,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "LA Memorial Coliseum",
+      "lat": 34.0141,
+      "lng": -118.2879,
+      "px": 1360.29,
+      "py": 2254.41,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Griffith Observatory",
+      "lat": 34.1184,
+      "lng": -118.3004,
+      "px": 1154.33,
+      "py": 180.29,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BMO Stadium",
+      "lat": 34.0128,
+      "lng": -118.2851,
+      "px": 1406.42,
+      "py": 2280.25,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}
