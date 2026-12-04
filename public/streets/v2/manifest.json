@@ -208,7 +208,19 @@
    "sha256": "a57a59c5de928c16f8362e944d51638417df488e01bd199fdaaa4ad584816069",
    "origin": "local",
    "url": "/streets/v2/nyc.112b31841d.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/nyc-overlay.4fba805229a0f902f961241f0f3d74a659a0f42fdb7a90e1d22523e42cc9b2cc.webp",
+    "sha256": "4fba805229a0f902f961241f0f3d74a659a0f42fdb7a90e1d22523e42cc9b2cc",
+    "bytes": 256654,
+    "w": 1329,
+    "h": 2092,
+    "bounds": {
+     "nw": [40.79143, -74.02767],
+     "ne": [40.79143, -73.94701],
+     "se": [40.69522, -73.94701],
+     "sw": [40.69522, -74.02767]
+    }
+   }
   },
   "philly": {
    "file": "philly.d659096900a0265dda7f575b0422366ef6cddbdf0112e0e5b53db6535db7f786.json.gz",

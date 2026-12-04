@@ -1,0 +1,118 @@
+{
+  "image": {
+    "w": 1329,
+    "h": 2092
+  },
+  "anchors": [
+    {
+      "name": "Empire State Building",
+      "lat": 40.7484,
+      "lng": -73.9857,
+      "px": 691.52,
+      "py": 936.02,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "One World Trade Center",
+      "lat": 40.7127,
+      "lng": -74.0134,
+      "px": 235.12,
+      "py": 1712.14,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Times Square",
+      "lat": 40.758,
+      "lng": -73.9855,
+      "px": 694.82,
+      "py": 727.25,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Central Park (Bethesda Fountain)",
+      "lat": 40.7759,
+      "lng": -73.971,
+      "px": 933.73,
+      "py": 337.89,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Brooklyn Bridge (mid-span)",
+      "lat": 40.7061,
+      "lng": -73.9969,
+      "px": 506.98,
+      "py": 1855.58,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Grand Central Terminal",
+      "lat": 40.7527,
+      "lng": -73.9772,
+      "px": 831.57,
+      "py": 842.51,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Madison Square Garden",
+      "lat": 40.7505,
+      "lng": -73.9934,
+      "px": 564.65,
+      "py": 890.36,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Chrysler Building",
+      "lat": 40.7516,
+      "lng": -73.9755,
+      "px": 859.58,
+      "py": 866.43,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Flatiron Building",
+      "lat": 40.7411,
+      "lng": -73.9897,
+      "px": 625.62,
+      "py": 1094.76,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Metropolitan Museum of Art",
+      "lat": 40.7794,
+      "lng": -73.9632,
+      "px": 1062.24,
+      "py": 261.75,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}
