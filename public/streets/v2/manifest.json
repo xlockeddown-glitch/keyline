@@ -286,7 +286,19 @@
    "sha256": "ce3d2f3e0bf49c0789db37fc226955eb9a62fd32d37622b86a708364a5c69b28",
    "origin": "local",
    "url": "/streets/v2/sf.000b2e5402.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/sf-overlay.38d9298e199a685925c2e848574b913036542ed15221cdc1aa30065f6ce380de.webp",
+    "sha256": "38d9298e199a685925c2e848574b913036542ed15221cdc1aa30065f6ce380de",
+    "bytes": 258370,
+    "w": 1989,
+    "h": 1753,
+    "bounds": {
+     "nw": [37.81704, -122.48053],
+     "ne": [37.81704, -122.37901],
+     "se": [37.74632, -122.37901],
+     "sw": [37.74632, -122.48053]
+    }
+   }
   },
   "temple": {
    "file": "temple.4e9bf0bdc0.json.gz",

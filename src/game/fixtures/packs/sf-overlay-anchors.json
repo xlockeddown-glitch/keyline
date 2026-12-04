@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 1989,
+    "h": 1753
+  },
+  "anchors": [
+    {
+      "name": "Ferry Building",
+      "lat": 37.79551,
+      "lng": -122.39336,
+      "px": 1707.85,
+      "py": 533.86,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Coit Tower",
+      "lat": 37.80238,
+      "lng": -122.40584,
+      "px": 1463.34,
+      "py": 363.53,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Transamerica Pyramid",
+      "lat": 37.79519,
+      "lng": -122.40265,
+      "px": 1525.84,
+      "py": 541.79,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Oracle Park",
+      "lat": 37.77863,
+      "lng": -122.3898,
+      "px": 1777.6,
+      "py": 952.31,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Union Square",
+      "lat": 37.78794,
+      "lng": -122.40755,
+      "px": 1429.84,
+      "py": 721.53,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "City Hall",
+      "lat": 37.77932,
+      "lng": -122.41928,
+      "px": 1200.02,
+      "py": 935.21,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Palace of Fine Arts",
+      "lat": 37.80292,
+      "lng": -122.4484,
+      "px": 629.5,
+      "py": 350.14,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Chase Center",
+      "lat": 37.76792,
+      "lng": -122.38751,
+      "px": 1822.47,
+      "py": 1217.76,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "de Young Museum",
+      "lat": 37.77156,
+      "lng": -122.46853,
+      "px": 235.11,
+      "py": 1127.55,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}

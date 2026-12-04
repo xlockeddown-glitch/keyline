@@ -390,16 +390,10 @@ test("0.1.160 the vault sprites ship as RGBA webp, sized for 3x screens", () => 
   assert.ok(bytes < 80_000, `hearth: ${bytes} bytes`);
 });
 
-test("0.1.211 brass-and-enamel vaults, keys and Hearth: version pins, same canvases, flat sprites, no art in code", () => {
+test("0.1.211 brass-and-enamel vaults, keys and Hearth: changelog line, same canvases, flat sprites, no art in code", () => {
+  // 0.1.212: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.211"/);
-  assert.match(v, /PUBLISH_STAMP = "k1211a"/);
-  assert.match(v, /\n\/\/ 0\.1\.211: brass-and-enamel vaults and keys \(art only[^\n]*\(k1211a\)\.\n$/);
-  const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.211");
-  const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.211");
-  assert.equal(lock.packages[""]!.version, "0.1.211");
+  assert.match(v, /\n\/\/ 0\.1\.211: brass-and-enamel vaults and keys \(art only[^\n]*\(k1211a\)\.\n/);
   for (const tier of TIERS) {
     const vault = webp(`../../public/sprites/vaults/${tier}.webp`);
     assert.deepEqual([vault.w, vault.h], [276, 288], `${tier} vault canvas`);
@@ -411,4 +405,16 @@ test("0.1.211 brass-and-enamel vaults, keys and Hearth: version pins, same canva
   const hearth = webp("../../public/sprites/vaults/hearth.webp");
   assert.deepEqual([hearth.w, hearth.h], [354, 384]);
   assert.ok(hearth.bytes <= 30_000, `hearth ${hearth.bytes} B`);
+});
+
+test("0.1.212 version pins: 0.1.212 / k1212a everywhere (San Francisco Gemini overlay)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.212"/);
+  assert.match(v, /PUBLISH_STAMP = "k1212a"/);
+  assert.match(v, /\n\/\/ 0\.1\.212: Gemini-painted San Francisco overlay — [^\n]*\(k1212a\)\.\n$/);
+  const pkg = JSON.parse(read("../../package.json")) as { version: string };
+  assert.equal(pkg.version, "0.1.212");
+  const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
+  assert.equal(lock.version, "0.1.212");
+  assert.equal(lock.packages[""]!.version, "0.1.212");
 });
