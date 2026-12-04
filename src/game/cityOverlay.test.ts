@@ -17,7 +17,7 @@ const L = (await import("leaflet")).default;
 const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("public/streets/v2/manifest.json", root), "utf8")) as { cities: Record<string, CityEntry> };
 type Anchors = { image: { w: number; h: number }; anchors: { name: string; lat: number; lng: number; px: number; py: number }[] };
-/** 0.1.189 / 0.1.194 / 0.1.195 / 0.1.196 / 0.1.198 / 0.1.199 / 0.1.209 / 0.1.210 / 0.1.212 / 0.1.213 / 0.1.214: Austin, New Orleans, Boston, Seattle, Denver, Nashville, Chicago, New York, San Francisco, Los Angeles and London join Philly (graphs bundled, overlays on the pack host); each city has its own box, anchors and anchor name. */
+/** 0.1.189 / 0.1.194 / 0.1.195 / 0.1.196 / 0.1.198 / 0.1.199 / 0.1.209 / 0.1.210 / 0.1.212 / 0.1.213 / 0.1.214 / 0.1.215: Austin, New Orleans, Boston, Seattle, Denver, Nashville, Chicago, New York, San Francisco, Los Angeles, London and Toronto join Philly (graphs bundled, overlays on the pack host); each city has its own box, anchors and anchor name. */
 const CASES = [
   { id: "philly", file: "philly-overlay-anchors.json", main: "Philadelphia City Hall", box: { nw: [39.97751, -75.198], ne: [39.97751, -75.13056], se: [39.92448, -75.13056], sw: [39.92448, -75.198] }, wh: [2222, 2280] },
   { id: "austin", file: "austin-overlay-anchors.json", main: "Texas State Capitol", box: { nw: [30.32908, -97.78296], ne: [30.32908, -97.71664], se: [30.21082, -97.71664], sw: [30.21082, -97.78296] }, wh: [1838, 3794] },
@@ -31,6 +31,7 @@ const CASES = [
   { id: "sf", file: "sf-overlay-anchors.json", main: "Ferry Building", box: { nw: [37.81704, -122.48053], ne: [37.81704, -122.37901], se: [37.74632, -122.37901], sw: [37.74632, -122.48053] }, wh: [1989, 1753] },
   { id: "la", file: "la-overlay-anchors.json", main: "Los Angeles City Hall", box: { nw: [34.12746, -118.37046], ne: [34.12746, -118.20932], se: [34.00612, -118.20932], sw: [34.00612, -118.37046] }, wh: [2655, 2413] },
   { id: "london", file: "london-overlay-anchors.json", main: "Big Ben (Elizabeth Tower)", box: { nw: [51.54008, -0.1919], ne: [51.54008, -0.05881], se: [51.48852, -0.05881], sw: [51.48852, -0.1919] }, wh: [1551, 965] },
+  { id: "toronto", file: "toronto-overlay-anchors.json", main: "CN Tower", box: { nw: [43.68608, -79.47488], ne: [43.68608, -79.34716], se: [43.63068, -79.34716], sw: [43.63068, -79.47488] }, wh: [2104, 1262] },
 ] as const;
 
 /** The default view: where the map opens (GameMap: setView(city.start ?? city.spawn, 16)), on a phone. */

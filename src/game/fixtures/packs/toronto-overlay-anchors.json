@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 2104,
+    "h": 1262
+  },
+  "anchors": [
+    {
+      "name": "CN Tower",
+      "lat": 43.64256,
+      "lng": -79.38706,
+      "px": 1446.71,
+      "py": 991.47,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Rogers Centre",
+      "lat": 43.6414,
+      "lng": -79.38917,
+      "px": 1411.95,
+      "py": 1017.89,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Union Station",
+      "lat": 43.64524,
+      "lng": -79.38063,
+      "px": 1552.63,
+      "py": 930.44,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Toronto City Hall",
+      "lat": 43.65344,
+      "lng": -79.38409,
+      "px": 1495.63,
+      "py": 743.67,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Royal Ontario Museum",
+      "lat": 43.66771,
+      "lng": -79.39478,
+      "px": 1319.53,
+      "py": 418.59,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Casa Loma",
+      "lat": 43.67803,
+      "lng": -79.40944,
+      "px": 1078.03,
+      "py": 183.45,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "St. Lawrence Market",
+      "lat": 43.6487,
+      "lng": -79.3716,
+      "px": 1701.39,
+      "py": 851.64,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Scotiabank Arena",
+      "lat": 43.64347,
+      "lng": -79.37911,
+      "px": 1577.67,
+      "py": 970.75,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "BMO Field",
+      "lat": 43.63327,
+      "lng": -79.41857,
+      "px": 927.62,
+      "py": 1203.03,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}

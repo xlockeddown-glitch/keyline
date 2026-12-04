@@ -342,7 +342,19 @@
    "sha256": "d96528beb95edef8d0246b02136d2019f2389fbefcf7b08d97d22812b1b4f46a",
    "origin": "local",
    "url": "/streets/v2/toronto.e2ceae7150.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/toronto-overlay.62b785da01f89795ac18ea47ccafe7c070750b028c238ff4f3e48badcbd1c693.webp",
+    "sha256": "62b785da01f89795ac18ea47ccafe7c070750b028c238ff4f3e48badcbd1c693",
+    "bytes": 260876,
+    "w": 2104,
+    "h": 1262,
+    "bounds": {
+     "nw": [43.68608, -79.47488],
+     "ne": [43.68608, -79.34716],
+     "se": [43.63068, -79.34716],
+     "sw": [43.63068, -79.47488]
+    }
+   }
   },
   "tucson": {
    "file": "tucson.5da317f211.json.gz",
