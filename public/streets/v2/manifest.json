@@ -122,7 +122,19 @@
    "sha256": "b30c0bd1a3c206bd37a8e946f30682f3dd6f227f601649129bf66aceaf36dacb",
    "origin": "local",
    "url": "/streets/v2/detroit.608d21ddfc.json.gz",
-   "overlay": null
+   "overlay": {
+    "url": "https://xlockeddown-glitch.github.io/keyline-packs/v2/detroit-overlay.3c7ee7a09cfb2dc56ac08d2020229e20d038fc862eb3c34c44309b5cafc45416.webp",
+    "sha256": "3c7ee7a09cfb2dc56ac08d2020229e20d038fc862eb3c34c44309b5cafc45416",
+    "bytes": 257150,
+    "w": 1451,
+    "h": 980,
+    "bounds": {
+     "nw": [42.37758, -83.09944],
+     "ne": [42.37758, -82.97486],
+     "se": [42.31542, -82.97486],
+     "sw": [42.31542, -83.09944]
+    }
+   }
   },
   "la": {
    "file": "la.8d6309a97e.json.gz",

@@ -1,0 +1,107 @@
+{
+  "image": {
+    "w": 1451,
+    "h": 980
+  },
+  "anchors": [
+    {
+      "name": "Renaissance Center",
+      "lat": 42.32919,
+      "lng": -83.03998,
+      "px": 692.54,
+      "py": 762.99,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Comerica Park",
+      "lat": 42.33887,
+      "lng": -83.04888,
+      "px": 588.88,
+      "py": 610.41,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Ford Field",
+      "lat": 42.33941,
+      "lng": -83.04595,
+      "px": 623.01,
+      "py": 601.89,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Little Caesars Arena",
+      "lat": 42.34084,
+      "lng": -83.05479,
+      "px": 520.04,
+      "py": 579.35,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fox Theatre",
+      "lat": 42.33827,
+      "lng": -83.05288,
+      "px": 542.29,
+      "py": 619.86,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Guardian Building",
+      "lat": 42.3295,
+      "lng": -83.04599,
+      "px": 622.54,
+      "py": 758.1,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Campus Martius Park",
+      "lat": 42.33151,
+      "lng": -83.04663,
+      "px": 615.09,
+      "py": 726.42,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detroit Institute of Arts",
+      "lat": 42.35943,
+      "lng": -83.06443,
+      "px": 407.77,
+      "py": 286.25,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fisher Building",
+      "lat": 42.36952,
+      "lng": -83.07738,
+      "px": 256.94,
+      "py": 127.13,
+      "shift_img_px": [
+        0,
+        0
+      ]
+    }
+  ]
+}
