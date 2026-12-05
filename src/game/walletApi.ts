@@ -183,7 +183,7 @@ export type WalletWire = {
   legacy?: LegacyGrant[];
   /** 0.1.138: the patron bulb this cycle, when the op bought or replayed one. */
   patron?: { bulb: "brass" | "copper" | "night"; cycle: number; until: number };
-  /** 0.1.181 Sunday Drive: today's paid km (the server's `sd:` ledger rows) and the Chicago day they are for. */
+  /** 0.1.181 Sunday Drive: today's pays (the server's `sd:` ledger rows) and the Chicago day they are for. */
   sunday?: { paid: number; day: string };
   /** 0.1.183 Radio hop: present only on the one reply whose ping unlocked a city's hop for its local day. */
   radio?: { city: string; day: string; fresh: true };
@@ -217,7 +217,7 @@ export type SyncWire = {
   odometer?: number;
   /** 0.1.179: VW Microbus Encore pays used today (ledger grade rows flagged "en":1) and the Chicago day they are for. */
   encore?: { used: number; day: string };
-  /** 0.1.181: Sunday Drive km paid today (ledger rows `sd:<day>:<k>`) and the Chicago day they are for. */
+  /** 0.1.181: Sunday Drive pays made today (ledger rows `sd:<day>:<k>`) and the Chicago day they are for. */
   sunday?: { paid: number; day: string };
   /** 0.1.182: Holiday Lights stamps and paid cities (ledger rows `lights:` / `lights-done:`). */
   holiday?: HolidayState;

@@ -1,13 +1,23 @@
 /**
- * 0.1.181 Sunday Drive (CARD-183): a daily mileage meter for every signed-in player. Every whole 1,000 m moved on
- * the streets (on foot or seated) pays 25 coin, 8 pays a Chicago day (200 coin). Pure rules here; the server write
- * is walletApply.sundayPing and the table is migrations/0019_sunday_drive.sql.
+ * 0.1.181 Sunday Drive (CARD-183), retuned 0.1.224: a daily mileage meter for every signed-in player. Every whole
+ * 1,000 m walked, or every whole 5,000 m driven (seated), pays 25 coin; 8 pays a Chicago day (200 coin), walking
+ * and driving share the 8. Pure rules here; the server write is walletApply.sundayPing and the table is
+ * migrations/0019_sunday_drive.sql.
  *
+ *  - One meter in weighted units (0.1.224, no migration: the `meters` column now holds units). An accepted leg adds
+ *    meters x SUNDAY_UNIT_WALK on foot, meters x SUNDAY_UNIT_DRIVE seated (sundayUnits), and a pay is every
+ *    SUNDAY_PAY_UNITS units. One ping is at most SUNDAY_PING_MAX_M x 5 = 100,000 units, and a whole day of legs at
+ *    the ceilings stays far under the integer column's 2^31.
  *  - The client only ever says "I moved X m in mode M". It never sends a meter total or a pay count.
  *  - Time is the server's: `elapsedMs` is the server's own clock since this account's previous ping.
  *  - A leg above its speed ceiling is rejected whole (0 m), never clamped. Nothing else is voided by a bad leg.
- *  - Meters belong to the Chicago day of the server's receipt time. A ping is never split across midnight, and the
- *    day's leftover meters are dropped when the day turns.
+ *  - The mode is the client's claim, and lying about it does not help. Claiming "drive" while walking only earns the
+ *    slower drive rate. Claiming "walk" while driving is judged against the ON-FOOT ceiling (dailyTopSpeed), so a leg
+ *    faster than any walker can be is rejected whole: only genuinely walking-pace movement earns the walk rate.
+ *    Splitting a fast leg into small ones does not help either: each leg is judged against the server's own elapsed
+ *    clock since the previous ping, so the speed is the same however it is cut.
+ *  - Units belong to the Chicago day of the server's receipt time. A ping is never split across midnight, and the
+ *    day's leftover units are dropped when the day turns.
  *  - Back-and-forth on one street pays like any other meters, on purpose. No distinct-street rule.
  */
 import { cabSpeed } from "./data.ts";
@@ -20,9 +30,13 @@ export type SundayMode = "walk" | "drive";
 /** What the HUD needs: pays made today and the Chicago day they are for. Always the server's ledger count. */
 export type SundayDay = { paid: number; day: string };
 
-/** Meters per pay. */
-export const SUNDAY_KM_M = 1000;
-/** Coin per whole km. */
+/** Units one walked metre adds (0.1.224). */
+export const SUNDAY_UNIT_WALK = 5;
+/** Units one driven metre adds (0.1.224). */
+export const SUNDAY_UNIT_DRIVE = 1;
+/** Units per pay: 1,000 walked m or 5,000 driven m. */
+export const SUNDAY_PAY_UNITS = 5000;
+/** Coin per pay. */
 export const SUNDAY_COIN = 25;
 /** Pays per Chicago day. */
 export const SUNDAY_DAY_CAP = 8;
@@ -69,38 +83,47 @@ export function sundayLeg(mode: SundayMode, meters: number, elapsedMs: number, c
   return asked <= cap ? asked : 0;
 }
 
-/** Which pays (k) a move from `before` to `after` meters crosses, in order. Whole km only, never past the cap. */
+/** The meter units an accepted leg (sundayLeg's result) adds in `mode`: 5 a walked metre, 1 a driven one. */
+export function sundayUnits(mode: SundayMode, acceptedMeters: number): number {
+  const m = Math.floor(Number(acceptedMeters));
+  if (!Number.isFinite(m) || m <= 0) return 0;
+  return m * (mode === "drive" ? SUNDAY_UNIT_DRIVE : SUNDAY_UNIT_WALK);
+}
+
+/** Which pays (k) a move from `before` to `after` units crosses, in order. Whole pays only, never past the cap. */
 export function sundayCrossed(before: number, after: number): number[] {
-  const from = Math.max(0, Math.floor(before / SUNDAY_KM_M));
-  const to = Math.min(SUNDAY_DAY_CAP, Math.floor(after / SUNDAY_KM_M));
+  const from = Math.max(0, Math.floor(before / SUNDAY_PAY_UNITS));
+  const to = Math.min(SUNDAY_DAY_CAP, Math.floor(after / SUNDAY_PAY_UNITS));
   const out: number[] = [];
   for (let k = from + 1; k <= to; k++) out.push(k);
   return out;
 }
 
-export type SundayMeter = { day: string; meters: number; lastAt: number };
+export type SundayMeter = { day: string; units: number; lastAt: number };
 export type SundayPingIn = { mode: SundayMode; meters: number };
 
 /**
  * One ping against the meter, at server time `now`. The whole rule in one pure step (the server write does the same
  * thing in SQL): the clock always moves to `now` once SUNDAY_MIN_GAP_MS has passed, the meter resets when `now` is a
- * new Chicago day, an accepted leg lands whole on that day, and `pays` lists the km boundaries it crossed.
+ * new Chicago day, an accepted leg lands whole on that day as sundayUnits, and `pays` lists the pays it crossed.
+ * `added` is the accepted metres (before weighting).
  */
 export function sundayStep(prev: SundayMeter | null, ping: SundayPingIn, now: number, ceilingMps: number): { meter: SundayMeter; added: number; pays: number[] } {
   const day = chicagoDay(now);
   if (prev && now - prev.lastAt < SUNDAY_MIN_GAP_MS) return { meter: prev, added: 0, pays: [] };
-  const before = prev && prev.day === day ? prev.meters : 0;
+  const before = prev && prev.day === day ? prev.units : 0;
   const added = sundayLeg(ping.mode, ping.meters, prev ? now - prev.lastAt : SUNDAY_OPEN_MS, ceilingMps);
-  return { meter: { day, meters: before + added, lastAt: now }, added, pays: sundayCrossed(before, before + added) };
+  const after = before + sundayUnits(ping.mode, added);
+  return { meter: { day, units: after, lastAt: now }, added, pays: sundayCrossed(before, after) };
 }
 
 /** The Chicago day a ping received at `now` belongs to (the one clock the server and the HUD guard share). */
 export const sundayDayAt = (now: number) => chicagoDay(now);
 
-/** "Sunday Drive 3/8 km" for the HUD, from the server's count. */
+/** "Sunday Drive 3/8" (pays, not km: a pay is 1 km walked or 5 km driven) for the HUD, from the server's count. */
 export function sundayText(paid: number): string {
   const n = Math.min(SUNDAY_DAY_CAP, Math.max(0, Math.floor(paid) || 0));
-  return `Sunday Drive ${n}/${SUNDAY_DAY_CAP} km`;
+  return `Sunday Drive ${n}/${SUNDAY_DAY_CAP}`;
 }
 
 /** The server's count as it stands at `nowMs`: 0 once its Chicago day has passed (the next reply brings the new day's). */

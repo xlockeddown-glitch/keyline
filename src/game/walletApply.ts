@@ -75,7 +75,7 @@ import { parseStreetId, STREET_DAY_CAP, STREET_FRESH_MS, streetSpot } from "./st
 import { ENCORE_DAY_CAP, MAGNET_DAY_CAP, MAGNET_GAP_MS, encoreLine, encorePays, hasEncore, hasOdometer, odometerPays, roadTripPays, v2lPays } from "./carPerks.ts";
 import { TIER_VALUE } from "./rewards.ts";
 import { strayBonus, strayKey, strayLine, strayPays } from "./strayLamp.ts";
-import { SUNDAY_COIN, SUNDAY_DAY_CAP, SUNDAY_KM_M, SUNDAY_OPEN_MS, sundayCeiling, sundayDayAt, sundayKey, sundayLeg, sundayLine, type SundayDay, type SundayMode } from "./sundayDrive.ts";
+import { SUNDAY_COIN, SUNDAY_DAY_CAP, SUNDAY_OPEN_MS, SUNDAY_PAY_UNITS, sundayCeiling, sundayDayAt, sundayKey, sundayLeg, sundayLine, sundayUnits, type SundayDay, type SundayMode } from "./sundayDrive.ts";
 import { RADIO_HOP_M, radioKey, type RadioHop } from "./radioHop.ts";
 import { fareMs, FARES_CAP, lampCoolMs, sparkAllowed, sparkTier, hurryCost, hurryTarget, VAULTS_PER_FARE } from "./ticket.ts";
 import { BLITZ_STEPS, CONTRACT_LAMPS } from "./dailyBlitz.ts";
@@ -1769,7 +1769,7 @@ export async function holidayStamp(sql: Sql, sessionUserId: string, op: { city: 
 }
 
 /**
- * 0.1.181 Sunday Drive for the HUD: how many km this account has been paid for today, and the Chicago day. The count
+ * 0.1.181 Sunday Drive for the HUD: how many pays this account has had today, and the Chicago day. The count
  * is the account's own `sd:<day>:<k>` ledger rows and nothing else: no wallet field, no save field and no op
  * argument carries it, so nothing a device sends can move it.
  */
@@ -1818,10 +1818,15 @@ async function radioCount(sql: Sql, sessionUserId: string, id: string, city: Cit
  *  - Day: the same statement zeroes the meter when `now` is a new Chicago day, so the leftover is dropped and the
  *    whole accepted ping lands on the receipt day (never split across midnight).
  *  - Leg: sundayLeg takes it whole or not at all. The drive ceiling uses the cars this account owns on the server.
- *  - Pay: each whole km is its own ledger row `sd:<day>:<k>` through mutateWallet, k = 1..8, so a replay or a race
- *    returns the stored row and there is no 9th. Pays go by the count of those rows, so a km whose pay was lost to
- *    a crash is paid by the next accepted ping. The meter itself keeps counting past 8 km; nothing more is paid.
- *  - A bad ping voids only itself: there are no strikes, and paid km stay paid.
+ *  - Units (0.1.224): the accepted metres go on the meter as sundayUnits (5 a walked metre, 1 a driven one; the
+ *    `meters` column holds units, no migration) and a pay is every SUNDAY_PAY_UNITS. The add is keyed to the
+ *    server's `day`, never a client one. A same-day row written before 0.1.224 holds old 1x units: harmless, the
+ *    ledger count still decides pays and the walker just waits a little longer that day.
+ *  - Pay: each pay is its own ledger row `sd:<day>:<k>` through mutateWallet, k = 1..8, so a replay or a race (two
+ *    concurrent pings both reaching k) returns the stored row and there is no double pay and no 9th. Pays go by the
+ *    count of those rows, so a pay lost to a crash is paid by the next accepted ping. The meter itself keeps
+ *    counting past the 8th pay; nothing more is paid.
+ *  - A bad ping voids only itself: there are no strikes, and earlier pays stay paid.
  *  - 0.1.183 Radio hop (rules: radioHop.ts): the same accepted metres, when the ping is a drive and names a city,
  *    also go on that city's own counter (radio_hop, migration 0020) for the city's local day. At 2,000 m the
  *    unlock is one zero-delta ledger row `radio:<city>:<cityDay>`; the reply carries `radio` only on the ping
@@ -1857,9 +1862,9 @@ export async function sundayPing(sql: Sql, sessionUserId: string, op: { mode: Su
   const add = sundayLeg(mode, op.meters, elapsed, sundayCeiling(mode, mode === "drive" ? await carsOf(sql, sessionUserId) : []));
   let coin = 0;
   if (add > 0) {
-    const up = await sql<{ meters: number }>`update sunday_drive set meters = meters + ${add} where user_id = ${id} and day = ${day} returning meters`;
-    const km = Math.min(SUNDAY_DAY_CAP, Math.floor((Number(up[0]?.meters) || 0) / SUNDAY_KM_M));
-    for (let k = (await sundayOf(sql, sessionUserId, now)).paid + 1; k <= km; k++) {
+    const up = await sql<{ meters: number }>`update sunday_drive set meters = meters + ${sundayUnits(mode, add)} where user_id = ${id} and day = ${day} returning meters`;
+    const due = Math.min(SUNDAY_DAY_CAP, Math.floor((Number(up[0]?.meters) || 0) / SUNDAY_PAY_UNITS));
+    for (let k = (await sundayOf(sql, sessionUserId, now)).paid + 1; k <= due; k++) {
       const r = await mutateWallet(sql, sessionUserId, sundayKey(day, k), (w) => {
         const res = applyDelta(w, { coins: SUNDAY_COIN, keys: {} });
         return res.ok ? { ...res, award: { coins: SUNDAY_COIN, keys: {}, boosts: [sundayLine(SUNDAY_COIN)] } } : res;

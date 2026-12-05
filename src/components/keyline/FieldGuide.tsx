@@ -109,7 +109,7 @@ export function FieldGuide() {
                 {PAY_NOTES.map((note) => (
                   <li key={note}>{note}</li>
                 ))}
-                <li>Sunday Drive: signed in, every whole km you walk or drive on the streets pays {SUNDAY_COIN} coin, {SUNDAY_DAY_CAP} times a day (the day turns at midnight Central, and leftover meters don&apos;t carry over).</li>
+                <li>Sunday Drive: signed in, every km you walk or every 5 km you drive on the streets pays {SUNDAY_COIN} coin, {SUNDAY_DAY_CAP} pays a day ({SUNDAY_COIN * SUNDAY_DAY_CAP} coin max; walking and driving share it). The day turns at midnight Central, and leftover meters don&apos;t carry over.</li>
                 <li>{RADIO_HOP_GUIDE}</li>
                 <li>Ward Circuit: signed in, each city sets {WARD_LAMPS} lettered lamps in {WARD_LAMPS} different districts every day (it changes at the city&apos;s midnight). Reach all {WARD_LAMPS}, in any order, within 2 hours of the first for {WARD_COIN} coin. One try a day per city; reaching a lamp is enough, no answer needed.</li>
                 <li>{STRAY_GUIDE}</li>

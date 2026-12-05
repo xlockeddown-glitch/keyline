@@ -249,7 +249,7 @@ export type GameState = {
   /** 0.1.179: VW Microbus Encore pays used today and the Chicago day they are for, from the server (sync and grade
    *  replies). Not written into the save, never counted on the device. Null until this session syncs. */
   encore: { used: number; day: string } | null;
-  /** 0.1.181: Sunday Drive km paid today and the Chicago day, from the server (sync and ping replies). Not written
+  /** 0.1.181: Sunday Drive pays made today and the Chicago day, from the server (sync and ping replies). Not written
    *  into the save, never counted on the device. Null for guests and until this session syncs. */
   sunday: { paid: number; day: string } | null;
   /** 0.1.182: Holiday Lights stamps per city and paid cities, from the server's ledger rows (sync and stamp replies).

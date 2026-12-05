@@ -303,7 +303,7 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
               </span>
             ) : null}
             {/* 0.1.181 Sunday Drive: the same plain text line, on foot and seated, signed in only (null for guests);
-                the km count is the server's ledger count. */}
+                the pay count is the server's ledger count. */}
             {sunday != null ? (
               <span className="odo-chip tabular-nums" data-testid="hud-sunday">
                 {sundayText(sundayToday(sunday, Date.now()))}

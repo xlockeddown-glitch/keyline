@@ -119,7 +119,7 @@ test("walk never counts", async () => {
     assert.equal(r.ok, true);
     assert.equal(r.radio, undefined);
   }
-  assert.equal(await sdMeters(sql, "dan"), 5000, "Sunday Drive counted the walk");
+  assert.equal(await sdMeters(sql, "dan"), 25_000, "Sunday Drive counted the walk (0.1.224: 5 units a walked metre)");
   assert.equal(await hopOf(sql, "dan", "austin"), null, "Radio hop holds no walk metres");
   assert.deepEqual(await radioRows(sql, "dan"), []);
 });
@@ -136,7 +136,7 @@ test("walk metres in a cab-less city never count", async () => {
   assert.equal(r1.radio, undefined);
   assert.equal(r2.radio, undefined);
   assert.deepEqual(await hopOf(sql, "eli", "temple"), { day: DAY, meters: 1999 });
-  assert.equal(await sdMeters(sql, "eli"), 5999);
+  assert.equal(await sdMeters(sql, "eli"), 4000 * 5 + 1999, "0.1.224 units: walked x5, driven x1");
   assert.deepEqual(await radioRows(sql, "eli"), []);
   // More walking does not tip it over either.
   assert.equal((await sundayPing(sql, "eli", { mode: "walk", meters: 500, city: "temple" }, NOON + 88_000)).radio, undefined);
@@ -176,19 +176,20 @@ test("the 2,000 m counter is separate from Sunday Drive's meter", async () => {
   const sql = await db();
   await syncPlayer(sql, "gus", snap, "gus-phone");
   const before = await walletOf(sql, "gus");
-  // Walk 1,500 m (3 pings), then drive 1,500 m: Sunday Drive has 3,000 m and 3 pays, Radio hop 1,500 m and none.
+  // Walk 1,500 m (3 pings), then drive 1,500 m: Sunday Drive has 7,500 + 1,500 = 9,000 units and 1 pay (0.1.224:
+  // 5 units a walked metre, 1 a driven one, a pay every 5,000), Radio hop 1,500 m and none.
   let t = NOON;
   for (let i = 0; i < 3; i++, t += 8000) await sundayPing(sql, "gus", { mode: "walk", meters: 500, city: "austin" }, t);
   const d1 = await sundayPing(sql, "gus", { mode: "drive", meters: 1500, city: "austin" }, t);
-  assert.deepEqual(d1.sunday, { paid: 3, day: DAY });
-  assert.equal(d1.award?.coins, 50, "km 2 and 3, 25 each, on this ping");
+  assert.deepEqual(d1.sunday, { paid: 1, day: DAY });
+  assert.equal(d1.award, undefined, "the 1,500 driven m do not reach the 2nd pay");
   assert.equal(d1.radio, undefined);
-  assert.equal(await sdMeters(sql, "gus"), 3000);
+  assert.equal(await sdMeters(sql, "gus"), 9000);
   assert.deepEqual(await hopOf(sql, "gus", "austin"), { day: DAY, meters: 1500 });
-  assert.equal((await walletOf(sql, "gus")).coins, before.coins + 75);
-  // Walk Sunday Drive up to its cap (8 km) before the hop: the cap does not stop the radio counter.
-  for (let i = 0; i < 11; i++) await sundayPing(sql, "gus", { mode: "walk", meters: 500, city: "austin" }, (t += 8000));
-  assert.equal(await sdMeters(sql, "gus"), 8500);
+  assert.equal((await walletOf(sql, "gus")).coins, before.coins + 25);
+  // Walk Sunday Drive up to its cap (8 pays) before the hop: the cap does not stop the radio counter.
+  for (let i = 0; i < 13; i++) await sundayPing(sql, "gus", { mode: "walk", meters: 500, city: "austin" }, (t += 8000));
+  assert.equal(await sdMeters(sql, "gus"), 41_500);
   assert.equal((await walletOf(sql, "gus")).coins, before.coins + 200, "8 pays of 25");
   const capped = await walletOf(sql, "gus");
   const hop = await sundayPing(sql, "gus", { mode: "drive", meters: 500, city: "austin" }, (t += 8000));
@@ -196,7 +197,7 @@ test("the 2,000 m counter is separate from Sunday Drive's meter", async () => {
   assert.deepEqual(hop.radio, { city: "austin", day: DAY, fresh: true });
   assert.equal(hop.award, undefined, "the hop awards nothing");
   assert.deepEqual(await hopOf(sql, "gus", "austin"), { day: DAY, meters: 2000 });
-  assert.equal(await sdMeters(sql, "gus"), 9000);
+  assert.equal(await sdMeters(sql, "gus"), 42_000);
   // No coin, no keys: the wallet is what the 8 Sunday pays left, and the hop's ledger row is a zero delta.
   const after = await walletOf(sql, "gus");
   assert.equal(after.coins, capped.coins);
@@ -206,14 +207,16 @@ test("the 2,000 m counter is separate from Sunday Drive's meter", async () => {
   const row = await sql<{ detail: string }>`select detail from wallet_ledger where user_id = ${"gus"} and op_key = ${radioKey("austin", DAY)}`;
   assert.equal(row[0]!.detail, '{"rh":1}');
   assert.equal(Number((await sql<{ n: number }>`select count(*)::int as n from wallet_ledger where user_id = ${"gus"} and op_key like ${"sd:%"}`)[0]!.n), 8);
-  // Hop first, pays after: a pay on the unlocking ping is exactly Sunday Drive's 25 a km, nothing added by the hop.
+  // Hop first, pays after: a pay on the unlocking ping is exactly Sunday Drive's 25 a pay, nothing added by the hop.
+  // 700 m walked (3,500 units) then 2,000 m driven: 5,500 units, one pay, and the hop.
   await syncPlayer(sql, "hal", snap, "hal-phone");
   const h0 = (await walletOf(sql, "hal")).coins;
-  const both = await sundayPing(sql, "hal", { mode: "drive", meters: 2000, city: "austin" }, NOON);
+  await sundayPing(sql, "hal", { mode: "walk", meters: 700, city: "austin" }, NOON);
+  const both = await sundayPing(sql, "hal", { mode: "drive", meters: 2000, city: "austin" }, NOON + 8000);
   assert.deepEqual(both.radio, { city: "austin", day: DAY, fresh: true });
-  assert.equal(both.award?.coins, 50);
-  assert.deepEqual(both.award?.boosts, ["Sunday Drive +50 coin"]);
-  assert.equal((await walletOf(sql, "hal")).coins, h0 + 50);
+  assert.equal(both.award?.coins, 25);
+  assert.deepEqual(both.award?.boosts, ["Sunday Drive +25 coin"]);
+  assert.equal((await walletOf(sql, "hal")).coins, h0 + 25);
 });
 
 test("a second city the same day can hop once", async () => {
@@ -353,12 +356,13 @@ test("migration 0020 is additive and safe to run twice; without it Sunday Drive 
   const bare = await db([SD_MIG]);
   await syncPlayer(bare, "ned", snap, "ned-phone");
   const base = (await walletOf(bare, "ned")).coins;
-  const r = await sundayPing(bare, "ned", { mode: "drive", meters: 2500, city: "austin" }, NOON);
+  assert.equal((await sundayPing(bare, "ned", { mode: "drive", meters: 2500, city: "austin" }, NOON)).radio, undefined);
+  const r = await sundayPing(bare, "ned", { mode: "drive", meters: 2500, city: "austin" }, NOON + 8000);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.sunday, { paid: 2, day: DAY });
-  assert.equal(r.award?.coins, 50);
+  assert.deepEqual(r.sunday, { paid: 1, day: DAY }, "5,000 driven m: one pay");
+  assert.equal(r.award?.coins, 25);
   assert.equal(r.radio, undefined);
-  assert.equal((await walletOf(bare, "ned")).coins, base + 50);
+  assert.equal((await walletOf(bare, "ned")).coins, base + 25);
   assert.deepEqual(await radioRows(bare, "ned"), []);
 });
 
