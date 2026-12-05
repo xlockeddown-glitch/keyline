@@ -154,3 +154,12 @@ export function mergedBench(local: PaintBench, server: PaintBench, wear: DyePlan
     wornVault: wear.vault && vaults.includes(wear.vault) ? wear.vault : null,
   };
 }
+
+/**
+ * 0.1.219: a print-shop coat (or lantern skin) put on over a worn paint takes the paint off. The account must hear
+ * that too, or syncDyes puts the old paint back. The dyeOn op to send, or null when no paint was on.
+ */
+export function dyeOffFor(slot: "coat" | "lantern", before: PaintBench): { job: PaintJob; color: null } | null {
+  if (slot === "coat") return before.wornCoat ? { job: "coat", color: null } : null;
+  return before.wornVault ? { job: "vault", color: null } : null;
+}

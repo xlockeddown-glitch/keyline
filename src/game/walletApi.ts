@@ -299,6 +299,20 @@ export const applyWallet = createServerFn({ method: "POST" })
     };
   });
 
+/** 0.1.219: the account's coat / vault paint and worn picks, re-read when an open tab comes back into view. Null on failure. */
+export const fetchLook = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    try {
+      const { getSql } = await import("@/lib/db");
+      const { dyesOf, wornOf } = await import("./walletApply");
+      const sql = await getSql();
+      return { dyes: await dyesOf(sql, context.userId), worn: await wornOf(sql, context.userId) };
+    } catch {
+      return null;
+    }
+  });
+
 /** 0.0.99: the signed-in player's last 20 rewards, from the wallet ledger. */
 export const fetchRecentRewards = createServerFn({ method: "POST" })
   .middleware([authMiddleware])

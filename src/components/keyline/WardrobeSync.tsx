@@ -75,6 +75,24 @@ export function WardrobeSync() {
         /* no session server-side yet — stay local */
       }
     })();
+    // 0.1.219: a tab back in view picks up a coat put on from another device (at most every 20 s).
+    let pulledAt = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || Date.now() - pulledAt < 20_000) return;
+      pulledAt = Date.now();
+      void fetchWardrobe()
+        .then((server) => {
+          if (!live) return;
+          synced.current = server;
+          const merged = mergeWardrobe(server, useGame.getState().wardrobe);
+          useGame.getState().adoptWardrobe(merged);
+          if (!sameWardrobe(merged, server)) void push();
+        })
+        .catch(() => {
+          /* offline: the local save still has it */
+        });
+    };
+    document.addEventListener("visibilitychange", onVisible);
     const unsub = useGame.subscribe((s, p) => {
       if (s.wardrobe === p.wardrobe) return;
       if (synced.current && sameWardrobe(s.wardrobe, synced.current)) return;
@@ -82,6 +100,7 @@ export function WardrobeSync() {
     });
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", onVisible);
       unsub();
       if (timer) window.clearTimeout(timer);
     };

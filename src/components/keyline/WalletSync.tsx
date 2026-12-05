@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useCurrentUser, useCurrentUserState } from "@/lib/auth/use-current-user";
-import { syncWallet, type SyncWire } from "@/game/walletApi";
-import { deviceId, setStreetPlayer, setWalletLive } from "@/game/walletClient";
+import { fetchLook, syncWallet, type SyncWire } from "@/game/walletApi";
+import { deviceId, setStreetPlayer, setWalletLive, walletLive } from "@/game/walletClient";
 import { useGame, popMatch } from "@/game/store";
 import { setDoubleUntil } from "@/game/doubleClient";
 import { FARES_CAP } from "@/game/ticket";
@@ -120,5 +120,26 @@ export function WalletSync() {
     };
   }, [userId]);
 
+  // 0.1.219: a tab left open (phones keep them for days) re-reads the account's paint and worn picks when it comes back.
+  useEffect(() => {
+    if (!userId) return;
+    let at = Date.now();
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || !walletLive() || Date.now() - at < LOOK_REREAD_MS) return;
+      at = Date.now();
+      void fetchLook()
+        .then((look) => {
+          if (look && walletLive()) return useGame.getState().adoptLook(look);
+        })
+        .catch(() => {
+          /* offline: keep what this device shows */
+        });
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [userId]);
+
   return null;
 }
+
+const LOOK_REREAD_MS = 20_000;

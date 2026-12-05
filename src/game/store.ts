@@ -66,7 +66,7 @@ import { mergeSeen, savedSeen } from "./seenMemory";
 import { applyTriviaBoosts, creditWhite } from "./boosts";
 import { BLUE_POCKET, FARES_CAP, GREEN_POCKET, SPARK_DAY, VAULTS_PER_FARE, WHITE_POCKET, fareDesk, fareDeskNote, fareMs, formatCool, lampCoolMs, matchCap, landOldTrain, settleRide, sparkState, sparkTier, ticketHint } from "./ticket";
 import { WEAR_SLOTS, carPick, planWornSync, type AccountWorn, type WearSlot, type WornPicks } from "./wornSync";
-import { cleanPaint, mergedBench, mixPaint as mixPaintJob, PAINT_USE, planDyeSync, wearPaint as wearPaintJob, type PaintBench, type PaintJob, type ServerBench } from "./paint";
+import { cleanPaint, dyeOffFor, mergedBench, mixPaint as mixPaintJob, PAINT_USE, planDyeSync, wearPaint as wearPaintJob, type PaintBench, type PaintJob, type ServerBench } from "./paint";
 import { cleanWardrobe, cosmetic, payIn, priceLine, wear, type CosmeticId, type CosmeticSlot, type Wardrobe } from "./cosmetics";
 import { addIngredient, ingredientName, paintFoundLine, paintsFromServer, isPaintId, type IngredientId, type PaintColor } from "./ingredients";
 import { LUCKY_MATCH_CHANCE, PERFECT_BLUE_CHANCE } from "./vaultPay";
@@ -451,6 +451,8 @@ export type GameState = {
   wearPaint: (job: PaintJob, color: PaintColor | null) => void;
   /** 0.1.105: line coat / vault paint up with the account (after sign-in, once the wallet is live). */
   syncDyes: () => Promise<void>;
+  /** 0.1.219: a fresh read of the account's paint and worn picks (tab back in view); the account wins. */
+  adoptLook: (look: { dyes: ServerBench; worn: AccountWorn }) => Promise<void>;
   buyKiosk: (id: KioskId) => void;
   /** 0.1.138: hang a patron bulb for this market cycle. One bulb, no reward. */
   buyPatron: (bulb: PatronBulb) => void;
@@ -2637,6 +2639,9 @@ export const useGame = create<GameState>((set, get) => ({
     const prevPaints = get().paints;
     set({ wardrobe: res.wardrobe, keys: res.keys, paints });
     pushOp({ kind: "print", id }, () => set({ wardrobe: prevWardrobe, paints: prevPaints }));
+    // 0.1.219: the new coat replaces the worn paint on the account too.
+    const off = res.done ? dyeOffFor(c.slot, prevPaints) : null;
+    if (off) pushOp({ kind: "dyeOn", ...off });
 
     flashToast(
       set,
@@ -2647,7 +2652,8 @@ export const useGame = create<GameState>((set, get) => ({
     saveNow(get);
   },
   wearCosmetic: (slot, id) => {
-    const paints = { ...get().paints };
+    const before = get().paints;
+    const paints = { ...before };
     const covering = slot === "coat" ? paints.wornCoat : paints.wornVault;
     const next = wear(get().wardrobe, slot, id, Date.now());
     if (!next && !covering) return;
@@ -2655,6 +2661,9 @@ export const useGame = create<GameState>((set, get) => ({
     if (slot === "coat") paints.wornCoat = null;
     else paints.wornVault = null;
     set({ wardrobe: next ?? get().wardrobe, paints });
+    // 0.1.219: taking the paint off here takes it off the account, so other devices don't put it back.
+    const off = dyeOffFor(slot, before);
+    if (off) pushOp({ kind: "dyeOn", ...off });
     const name = id ? cosmetic(id)?.name : null;
     flashToast(set, get, name ? `Wearing the ${name}.` : slot === "coat" ? "Back in the field coat." : "Vaults back to brass.", 1400);
     saveNow(get);
@@ -2718,6 +2727,12 @@ export const useGame = create<GameState>((set, get) => ({
       set({ paints });
       saveNow(get);
     }
+  },
+  adoptLook: async (look) => {
+    accountDyes = cleanServerBench(look.dyes);
+    accountWorn = look.worn && typeof look.worn === "object" ? { ...look.worn } : null;
+    await get().syncDyes();
+    await get().syncWorn();
   },
   adoptWardrobe: (w) => {
     const next = cleanWardrobe(w);
