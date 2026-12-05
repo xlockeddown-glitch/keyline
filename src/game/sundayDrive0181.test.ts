@@ -1,5 +1,5 @@
-// 0.1.181 Sunday Drive (CARD-183): every whole 1,000 m moved on the streets pays 25 coin, 8 pays an America/Chicago
-// day. The device only claims "I moved X m in mode M"; the clock, the meter, the day and the pay count are the
+// 0.1.181 Sunday Drive (CARD-183), retuned 0.1.224: every whole 1,000 m walked or 5,000 m driven (one weighted
+// meter) pays 25 coin, 8 pays an America/Chicago day shared by both modes. The device only claims "I moved X m in mode M"; the clock, the meter, the day and the pay count are the
 // server's (migration 0019 sunday_drive + `sd:<day>:<k>` ledger rows). Nothing here touches the network.
 import { lampGiftClock, welcomeClock } from "./lampGift.ts";
 welcomeClock.cutoff = "2999-01-01T00:00:00Z";
@@ -155,20 +155,24 @@ test("0.1.224 driving: 5,000 m a pay; one big ping may cross several pays, in or
   const tip = await sundayPing(sql, "bea", { mode: "drive", meters: SUNDAY_MIN_LEG_M }, NOON + 28_000);
   assert.equal(tip.award?.coins, 25);
   assert.deepEqual(tip.sunday, { paid: 1, day: DAY });
-  // 50 s seated: 15,000 m is under the drive ceiling. 5,009 + 15,000 = 20,009 units: pays 2..4.
-  const r = await sundayPing(sql, "bea", { mode: "drive", meters: 15_000 }, NOON + 78_000);
-  assert.equal(r.award?.coins, 75);
-  assert.deepEqual(r.award?.boosts, ["Sunday Drive +75 coin"]);
-  assert.deepEqual(r.sunday, { paid: 4, day: DAY });
-  assert.deepEqual(await sdRows(sql, "bea"), [1, 2, 3, 4].map((k) => `sd:${DAY}:${k}`));
-  // A big one past the cap: 20,009 + 20,000 = 40,009 units pays 5..8 only.
-  const big = await sundayPing(sql, "bea", { mode: "drive", meters: 20_000 }, NOON + 138_000);
-  assert.equal(big.award?.coins, 100);
+  // 30 s seated (0.1.225: the longest gap that still earns): 10,000 m is under the drive ceiling. 5,009 + 10,000 =
+  // 15,009 units: pays 2 and 3 in one ping. (Before 0.1.225 this was 15,000 m over 50 s; a gap over 30 s now earns 0.)
+  const r = await sundayPing(sql, "bea", { mode: "drive", meters: 10_000 }, NOON + 58_000);
+  assert.equal(r.award?.coins, 50);
+  assert.deepEqual(r.award?.boosts, ["Sunday Drive +50 coin"]);
+  assert.deepEqual(r.sunday, { paid: 3, day: DAY });
+  assert.deepEqual(await sdRows(sql, "bea"), [1, 2, 3].map((k) => `sd:${DAY}:${k}`));
+  // Two more: 25,009 then 35,009 units, pays 4..7.
+  assert.equal((await sundayPing(sql, "bea", { mode: "drive", meters: 10_000 }, NOON + 88_000)).award?.coins, 50);
+  assert.equal((await sundayPing(sql, "bea", { mode: "drive", meters: 10_000 }, NOON + 118_000)).award?.coins, 50);
+  // A big one past the cap: 35,009 + 10,000 = 45,009 units pays the 8th only.
+  const big = await sundayPing(sql, "bea", { mode: "drive", meters: 10_000 }, NOON + 148_000);
+  assert.equal(big.award?.coins, 25);
   assert.deepEqual(big.sunday, { paid: 8, day: DAY });
   assert.equal(await coinsOf(sql, "bea"), base + 200);
   assert.equal((await sdRows(sql, "bea")).length, 8);
   // Past the cap nothing more pays.
-  const again = await sundayPing(sql, "bea", { mode: "drive", meters: 5000 }, NOON + 160_000);
+  const again = await sundayPing(sql, "bea", { mode: "drive", meters: 5000 }, NOON + 170_000);
   assert.equal(again.award, undefined);
   assert.equal(await coinsOf(sql, "bea"), base + 200);
 });
@@ -310,7 +314,8 @@ test("straddling-midnight ping is not split; meters go to the receipt day's Chic
   const after = ct(26, 0, 0, 5);
   assert.equal(chicagoDay(before), DAY);
   assert.equal(chicagoDay(after), "2025-11-26");
-  // Pure: 950 m on the 25th, then a 15 s leg that began at 23:59:50 CT and is received at 00:00:05 CT.
+  // Pure: 950 m on the 25th, then a 15 s leg that began at 23:59:50 CT and is received at 00:00:05 CT. (0.1.225: as
+  // the first ping of the 26th it is judged over SUNDAY_OPEN_MS, not the 15 s since the 25th's last ping; 1,200 m fits.)
   const prev: SundayMeter = { day: DAY, units: 4750, lastAt: before };
   const step = sundayStep(prev, { mode: "walk", meters: 1200 }, after, FOOT);
   assert.equal(step.added, 1200, "the whole ping is accepted");
@@ -384,12 +389,13 @@ test("parked / jitter legs add 0 m", async () => {
   assert.equal(sundayLeg("drive", 9, 8000, sundayCeiling("drive")), 0);
   assert.equal(sundayLeg("walk", 9.9, 1000, FOOT), 0);
   assert.equal(sundayLeg("walk", 10, 8000, FOOT), 10);
-  // On foot under 0.5 m/s by the server's clock: nothing. 12 m in 60 s is 0.2 m/s; 30 m in 60 s is exactly 0.5.
-  assert.equal(sundayLeg("walk", 12, 60_000, FOOT), 0);
-  assert.equal(sundayLeg("walk", 29, 60_000, FOOT), 0);
-  assert.equal(sundayLeg("walk", 30, 60_000, FOOT), 30);
+  // On foot under 0.5 m/s by the server's clock: nothing. 12 m in 30 s is 0.4 m/s; 15 m in 30 s is exactly 0.5.
+  // (0.1.225: was 60 s legs; a gap over SUNDAY_MAX_WINDOW_MS now earns 0 whatever its speed, so 30 s is the longest.)
+  assert.equal(sundayLeg("walk", 12, 30_000, FOOT), 0);
+  assert.equal(sundayLeg("walk", 14, 30_000, FOOT), 0);
+  assert.equal(sundayLeg("walk", 15, 30_000, FOOT), 15);
   // Seated has no slow floor (a car in traffic is still a drive), only the 10 m one.
-  assert.equal(sundayLeg("drive", 12, 60_000, sundayCeiling("drive")), 12);
+  assert.equal(sundayLeg("drive", 12, 30_000, sundayCeiling("drive")), 12);
 
   const sql = await db();
   await syncPlayer(sql, "gus", snap, "gus-phone");

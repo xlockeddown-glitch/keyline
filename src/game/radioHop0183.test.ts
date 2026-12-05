@@ -232,9 +232,10 @@ test("a second city the same day can hop once", async () => {
 });
 
 test("rolls over at the city's midnight", async () => {
-  // 23:30 GMT on the 25th is 17:30 in Austin: one instant, the same date; half an hour later London is on the 26th
-  // and Austin is not.
-  const lateLondon = Date.UTC(2025, 10, 25, 23, 30);
+  // 23:59:40 GMT on the 25th is 17:59:40 in Austin: one instant, the same date; half a minute later London is on the
+  // 26th and Austin is not. (0.1.225: was 23:30; a Sunday Drive gap over 30 s now earns nothing, so the pings stay
+  // within 30 s of each other.)
+  const lateLondon = Date.UTC(2025, 10, 25, 23, 59, 40);
   const nextLondon = Date.UTC(2025, 10, 26, 0, 0, 10);
   assert.deepEqual([cityDay("london", lateLondon), cityDay("austin", lateLondon)], [DAY, DAY]);
   assert.deepEqual([cityDay("london", nextLondon), cityDay("austin", nextLondon)], ["2025-11-26", DAY]);
@@ -318,8 +319,9 @@ test("teleport / jitter legs add nothing to radio", async () => {
   assert.deepEqual(await hopOf(sql, "lou", "austin"), { day: DAY, meters: 1900 });
   assert.equal(await sdMeters(sql, "lou"), 1900);
   assert.deepEqual(await radioRows(sql, "lou"), []);
-  // An honest leg after them still counts.
-  assert.deepEqual((await sundayPing(sql, "lou", { mode: "drive", meters: 100, city: "austin" }, NOON + 300_000)).radio, { city: "austin", day: DAY, fresh: true });
+  // An honest leg after them still counts. (0.1.225: 8 s after the last clock move; was NOON + 300 s, a 68 s gap,
+  // which now earns nothing.)
+  assert.deepEqual((await sundayPing(sql, "lou", { mode: "drive", meters: 100, city: "austin" }, NOON + 30 * 8000)).radio, { city: "austin", day: DAY, fresh: true });
 });
 
 test("guest / unsynced pays and writes nothing", async () => {

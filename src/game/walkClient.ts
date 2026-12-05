@@ -68,6 +68,8 @@ export async function flushWalk(opts?: { min?: number }) {
 const SUNDAY_BAG_CAP_M = 5_000;
 const sundayBag: Record<SundayMode, number> = { walk: 0, drive: 0 };
 let sundayBusy = false;
+// 0.1.225: the mode held back at the last flush goes first at the next, so a bag never waits more than one window.
+let sundayHeld: SundayMode | null = null;
 // 0.1.183 Radio hop: the city the bag's metres were moved in (a drive ping carries it as a label), and the hops
 // already played this session. Nothing here is saved or put in the store: the unlock is the server's ledger row.
 let sundayCity: CityId | null = null;
@@ -88,8 +90,8 @@ export function noteSunday(mode: SundayMode, meters: number) {
 
 /**
  * Send one ping: the fuller mode's whole metres (the other mode waits for the next flush, since the server takes
- * one ping per clock window). A scrap under the server's jitter floor is held. Only a ping that never reached the
- * server is put back; whatever the server answered, those metres are spent.
+ * one ping per clock window, and goes first then, 0.1.225). A scrap under the server's jitter floor is held. Only a
+ * ping that never reached the server is put back; whatever the server answered, those metres are spent.
  */
 export async function flushSunday() {
   if (sundayBusy) return;
@@ -98,10 +100,13 @@ export async function flushSunday() {
     sundayBag.drive = 0;
     return;
   }
-  const mode: SundayMode = sundayBag.drive > sundayBag.walk ? "drive" : "walk";
+  const fuller: SundayMode = sundayBag.drive > sundayBag.walk ? "drive" : "walk";
+  const mode: SundayMode = sundayHeld && sundayBag[sundayHeld] >= SUNDAY_MIN_LEG_M ? sundayHeld : fuller;
   const whole = Math.floor(sundayBag[mode]);
   if (whole < SUNDAY_MIN_LEG_M) return;
   sundayBag[mode] -= whole;
+  const other: SundayMode = mode === "drive" ? "walk" : "drive";
+  sundayHeld = sundayBag[other] >= SUNDAY_MIN_LEG_M ? other : null;
   sundayBusy = true;
   try {
     // Only a drive ping names its city (walk metres never count toward a hop).

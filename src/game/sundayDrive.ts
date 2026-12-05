@@ -11,11 +11,15 @@
  *  - The client only ever says "I moved X m in mode M". It never sends a meter total or a pay count.
  *  - Time is the server's: `elapsedMs` is the server's own clock since this account's previous ping.
  *  - A leg above its speed ceiling is rejected whole (0 m), never clamped. Nothing else is voided by a bad leg.
- *  - The mode is the client's claim, and lying about it does not help. Claiming "drive" while walking only earns the
- *    slower drive rate. Claiming "walk" while driving is judged against the ON-FOOT ceiling (dailyTopSpeed), so a leg
- *    faster than any walker can be is rejected whole: only genuinely walking-pace movement earns the walk rate.
- *    Splitting a fast leg into small ones does not help either: each leg is judged against the server's own elapsed
- *    clock since the previous ping, so the speed is the same however it is cut.
+ *  - The mode is a claim. Claiming "drive" while walking only earns the slower drive rate. A "walk" claim is judged
+ *    against the ON-FOOT ceiling (dailyTopSpeed), so a leg faster than any walker can be is rejected whole.
+ *    Splitting a fast leg into many small pings cannot beat about (1 + SUNDAY_JITTER_FRAC) * SUNDAY_SLACK ~ 1.22x
+ *    that ceiling (0.1.225): the receipt-jitter allowance is proportional to the gap (sundayJitterMs), so it
+ *    telescopes over the server's own clock, and a gap above SUNDAY_MAX_WINDOW_MS earns nothing, so time cannot be
+ *    banked. This does not prove anyone walked: a device with no GPS proof can always send honest-paced "walk"
+ *    pings, so the daily cap (8 pays, 200 coin) is the real bound.
+ *  - The first ping of a Chicago day (like an account's first ever ping) is judged over the fixed SUNDAY_OPEN_MS
+ *    window, never over the time since yesterday's last ping (0.1.225).
  *  - Units belong to the Chicago day of the server's receipt time. A ping is never split across midnight, and the
  *    day's leftover units are dropped when the day turns.
  *  - Back-and-forth on one street pays like any other meters, on purpose. No distinct-street rule.
@@ -50,6 +54,19 @@ export const SUNDAY_SLACK = 1.02;
 export const SUNDAY_OPEN_MS = 8_000;
 /** Pings closer than this do not move the clock and add nothing. */
 export const SUNDAY_MIN_GAP_MS = 1_000;
+/** 0.1.225: a leg whose gap since the previous ping is longer than this earns nothing (the clock still moves, so the
+ *  next ping starts a fresh leg). Waiting cannot bank time for one big ping. */
+export const SUNDAY_MAX_WINDOW_MS = 30_000;
+/** 0.1.225: the receipt-jitter allowance is this fraction of the gap, never more than DAILY_JITTER_MS. */
+export const SUNDAY_JITTER_FRAC = 0.2;
+/**
+ * 0.1.225: the receipt-jitter allowance for a leg of `elapsedMs`: min(DAILY_JITTER_MS, 20% of the gap). At the
+ * client's 8 s flush it is the full 1.5 s (as before 0.1.225); at 1 s pings it is 0.2 s, so many small pings cannot
+ * each add a flat 1.5 s.
+ */
+export function sundayJitterMs(elapsedMs: number): number {
+  return Math.min(DAILY_JITTER_MS, elapsedMs * SUNDAY_JITTER_FRAC);
+}
 /** The most one ping may ask for. Above the schema's limit the request is refused before it reaches the rules. */
 export const SUNDAY_PING_MAX_M = 20_000;
 
@@ -71,15 +88,16 @@ export function sundayCeiling(mode: SundayMode, ownedCars: readonly string[] = [
 /**
  * Meters one ping adds: all of them or none.
  *  0 when the leg is under SUNDAY_MIN_LEG_M, when an on-foot leg is slower than SUNDAY_MIN_FOOT_MPS, when no time
- *  has passed, or when it asks for more than (elapsed + DAILY_JITTER_MS) * ceiling * SUNDAY_SLACK (a teleport).
+ *  has passed, when more than SUNDAY_MAX_WINDOW_MS has passed (0.1.225), or when it asks for more than
+ *  (elapsed + sundayJitterMs(elapsed)) * ceiling * SUNDAY_SLACK (a teleport).
  */
 export function sundayLeg(mode: SundayMode, meters: number, elapsedMs: number, ceilingMps: number): number {
   const asked = Math.floor(Number(meters));
   if (!Number.isFinite(asked) || asked < SUNDAY_MIN_LEG_M) return 0;
-  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0;
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0 || elapsedMs > SUNDAY_MAX_WINDOW_MS) return 0;
   if (!Number.isFinite(ceilingMps) || ceilingMps <= 0) return 0;
   if (mode !== "drive" && asked / (elapsedMs / 1000) < SUNDAY_MIN_FOOT_MPS) return 0;
-  const cap = ((elapsedMs + DAILY_JITTER_MS) / 1000) * ceilingMps * SUNDAY_SLACK;
+  const cap = ((elapsedMs + sundayJitterMs(elapsedMs)) / 1000) * ceilingMps * SUNDAY_SLACK;
   return asked <= cap ? asked : 0;
 }
 
@@ -106,13 +124,14 @@ export type SundayPingIn = { mode: SundayMode; meters: number };
  * One ping against the meter, at server time `now`. The whole rule in one pure step (the server write does the same
  * thing in SQL): the clock always moves to `now` once SUNDAY_MIN_GAP_MS has passed, the meter resets when `now` is a
  * new Chicago day, an accepted leg lands whole on that day as sundayUnits, and `pays` lists the pays it crossed.
- * `added` is the accepted metres (before weighting).
+ * The leg is judged over now - lastAt on the same Chicago day, and over SUNDAY_OPEN_MS for a first ping or the first
+ * ping of a new day (0.1.225). `added` is the accepted metres (before weighting).
  */
 export function sundayStep(prev: SundayMeter | null, ping: SundayPingIn, now: number, ceilingMps: number): { meter: SundayMeter; added: number; pays: number[] } {
   const day = chicagoDay(now);
   if (prev && now - prev.lastAt < SUNDAY_MIN_GAP_MS) return { meter: prev, added: 0, pays: [] };
   const before = prev && prev.day === day ? prev.units : 0;
-  const added = sundayLeg(ping.mode, ping.meters, prev ? now - prev.lastAt : SUNDAY_OPEN_MS, ceilingMps);
+  const added = sundayLeg(ping.mode, ping.meters, prev && prev.day === day ? now - prev.lastAt : SUNDAY_OPEN_MS, ceilingMps);
   const after = before + sundayUnits(ping.mode, added);
   return { meter: { day, units: after, lastAt: now }, added, pays: sundayCrossed(before, after) };
 }

@@ -1816,12 +1816,20 @@ async function radioCount(sql: Sql, sessionUserId: string, id: string, city: Cit
  *    for a later one. Pings inside a second of the last do not move it and add nothing. A first ping has no clock
  *    and is judged over the fixed SUNDAY_OPEN_MS.
  *  - Day: the same statement zeroes the meter when `now` is a new Chicago day, so the leftover is dropped and the
- *    whole accepted ping lands on the receipt day (never split across midnight).
+ *    whole accepted ping lands on the receipt day (never split across midnight). It also clears prev_at on a new
+ *    day (0.1.225), so the day's first ping is judged over SUNDAY_OPEN_MS like a first ever ping, never over the
+ *    time since yesterday's last ping.
  *  - Leg: sundayLeg takes it whole or not at all. The drive ceiling uses the cars this account owns on the server.
+ *    0.1.225: a gap above SUNDAY_MAX_WINDOW_MS (30 s) earns nothing (the clock still moves, so the next ping starts
+ *    a fresh leg), and the receipt-jitter allowance is proportional to the gap (sundayJitterMs: 20%, at most 1.5 s).
+ *    The mode is a claim; a "walk" claim is judged against the on-foot ceiling, and splitting a leg into many pings
+ *    cannot beat about 1.22x that ceiling. A device with no GPS proof can always fake honest-paced walk pings, so
+ *    the daily cap (8 pays, 200 coin) is the bound.
  *  - Units (0.1.224): the accepted metres go on the meter as sundayUnits (5 a walked metre, 1 a driven one; the
  *    `meters` column holds units, no migration) and a pay is every SUNDAY_PAY_UNITS. The add is keyed to the
  *    server's `day`, never a client one. A same-day row written before 0.1.224 holds old 1x units: harmless, the
- *    ledger count still decides pays and the walker just waits a little longer that day.
+ *    ledger count still decides pays, so the player needs the remaining distance in the new units that day; it
+ *    resets at midnight.
  *  - Pay: each pay is its own ledger row `sd:<day>:<k>` through mutateWallet, k = 1..8, so a replay or a race (two
  *    concurrent pings both reaching k) returns the stored row and there is no double pay and no 9th. Pays go by the
  *    count of those rows, so a pay lost to a crash is paid by the next accepted ping. The meter itself keeps
@@ -1844,7 +1852,7 @@ export async function sundayPing(sql: Sql, sessionUserId: string, op: { mode: Su
       insert into sunday_drive (user_id, day, meters, last_at, prev_at)
       values (${id}, ${day}, 0, ${at}, null)
       on conflict (user_id) do update set
-        prev_at = sunday_drive.last_at,
+        prev_at = case when sunday_drive.day = ${day} then sunday_drive.last_at else null end,
         last_at = ${at},
         meters = case when sunday_drive.day = ${day} then sunday_drive.meters else 0 end,
         day = ${day}

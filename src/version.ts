@@ -1,7 +1,7 @@
 /** Bump on each publish: 0.0.01 → … → 0.0.99 → 0.1.0 → 0.1.1 (package.json needs valid semver, so no "0.1.00"). Keep in sync with package.json "version". */
-export const APP_VERSION = "0.1.224";
+export const APP_VERSION = "0.1.225";
 /** Cache-bust token for hashed /assets JS. */
-export const PUBLISH_STAMP = "k1224a";
+export const PUBLISH_STAMP = "k1225a";
 /** Stylesheet outside /assets — that prefix caches 404s for a year. Smoke asserts this path 200. */
 export const SHEET_HREF = "/sheet-k07d.css";
 
@@ -325,3 +325,4 @@ export const SHEET_HREF = "/sheet-k07d.css";
 // 0.1.222: painted vault paints — the six vault paints (white, blue, green, amber, red, violet) and prism are now painted vaults too, the brass-and-enamel chest with the bands lacquered in the paint (42 sprites, one per paint and tier, same canvas and anchor as the stock vaults), loaded on demand from keyline-packs and sha-pinned like the city overlays; the stock painting shows until they arrive (and stays if they never do), on the street map, the vault card and the print-shop swatch; red-on-V and green-on-III use a lighter lacquer so the bands read against the enamel; the code-drawn SVG vault and its CSS are gone; print-shop copy now describes the painted vault (bands and enamel); art wiring only, no rule or economy change (k1222a).
 // 0.1.223: vault cleanup — the dead SVG-era vault CSS and comments are gone, the vault QA script works with the painted vaults, a paint sprite that failed to load is tried again after 30 s instead of staying stock until a reload, and loading a paint you aren't wearing (a print-shop swatch) no longer rebuilds the map pins; nothing changes for players (k1223a).
 // 0.1.224: Sunday Drive retune — driving now needs 5 km for each 25-coin pay, walking still pays every 1 km, and the 8 pays a Chicago day (200 coin) are shared by walking and driving; one weighted meter on the server (a walked metre adds 5 units, a driven metre 1, a pay every 5,000 units; the mode is the device's claim, but a walk-claimed leg is judged against the on-foot ceiling, so lying never earns the faster rate), the existing column reused, no migration; the HUD chip counts pays ("Sunday Drive n/8") and the Field Guide says so (k1224a).
+// 0.1.225: Sunday Drive timing hardening — a gap over 30 s since the last ping earns nothing, the receipt-jitter allowance scales with the gap (20%, at most 1.5 s) so many tiny pings cannot add a flat allowance each, and the first ping of a new Chicago day is judged over a fixed short window instead of the time since yesterday; no change for honest players, no migration (k1225a).
