@@ -5,7 +5,7 @@ import { fetchWardrobe, syncWardrobe } from "@/game/wardrobeApi";
 import { useGame } from "@/game/store";
 import { visibleLantern } from "@/game/paint";
 
-/** Print-shop skins re-case every vault on the page (map pin and vault card) from one root attribute. */
+/** The worn skin as one root attribute (wardrobe.css --skin-* vars for the lantern art); vaults read vaultSpriteSrc. */
 function applyLantern(id: string | null) {
   if (typeof document === "undefined") return;
   if (id) document.documentElement.dataset.lantern = id;

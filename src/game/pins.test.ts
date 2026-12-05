@@ -5,7 +5,7 @@ import { CITY_LIST } from "./data.ts";
 import { RARITY_LADDER as TIERS } from "./rarity.ts";
 import * as pinsModule from "./pins.ts";
 import { HEARTH_BOX, HEARTH_SPRITE, PAINTED_PIN, PAINTED_VAULT_SKINS, VAULT_SPRITE, boardPinHtml, cometPinHtml, cometPinState, counterPinHtml, hearthGhostVaultHtml, hearthPinHtml, pinTier, shopPinHtml, stationPinHtml, vaultPinHtml, vaultSpriteSrc } from "./pins.ts";
-import { VAULT_PAINT_PINS, loadVaultPaint, resetVaultPaints } from "./vaultPaints.ts";
+import { VAULT_PAINT_PINS, loadVaultPaint, resetVaultPaints, shouldRebuildForPaint, subscribeVaultPaints } from "./vaultPaints.ts";
 import { visibleLantern } from "./paint.ts";
 import { FACET_COLOR } from "./hearthVaults.ts";
 import { isFareDesk } from "./ticket.ts";
@@ -495,16 +495,22 @@ test("0.1.221 the 24 metal vault sprites ship as RGBA webp on the stock canvas",
   assert.ok(total < 400_000, `total ${total} B`);
 });
 
-test("0.1.222 version pins: 0.1.222 / k1222a everywhere (painted vault paints)", () => {
+test("0.1.222 painted vault paints: the changelog line still holds", () => {
+  // 0.1.223: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.222"/);
-  assert.match(v, /PUBLISH_STAMP = "k1222a"/);
-  assert.match(v, /\n\/\/ 0\.1\.222: painted vault paints — [^\n]*\(k1222a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.222: painted vault paints — [^\n]*\(k1222a\)\.\n/);
+});
+
+test("0.1.223 version pins: 0.1.223 / k1223a everywhere (vault cleanup)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.223"/);
+  assert.match(v, /PUBLISH_STAMP = "k1223a"/);
+  assert.match(v, /\n\/\/ 0\.1\.223: vault cleanup — [^\n]*\(k1223a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.222");
+  assert.equal(pkg.version, "0.1.223");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.222");
-  assert.equal(lock.packages[""]!.version, "0.1.222");
+  assert.equal(lock.version, "0.1.223");
+  assert.equal(lock.packages[""]!.version, "0.1.223");
 });
 
 const PAINTS = ["paint-white", "paint-blue", "paint-green", "paint-amber", "paint-red", "paint-violet", "paint-prism"] as const;
@@ -563,10 +569,25 @@ test("0.1.222 the code-drawn SVG vault is gone: no exports, no vk- classes or va
   for (const css of ["../styles.css", "../../public/wardrobe.css", "../../public/prop-art.css"]) assert.doesNotMatch(read(css), vk, css);
 });
 
-test("0.1.222 the vault card and the print shop read the painting through useVaultSpriteSrc", () => {
-  const hook = read("../components/keyline/useVaultSpriteSrc.ts");
-  assert.match(hook, /useSyncExternalStore\(subscribeVaultPaints, read, read\)/);
-  assert.match(hook, /if \(isVaultPaint\(skin\)\) void loadVaultPaint\(skin, \[tier\]\);/);
+test("0.1.222 the vault card and the print shop read the painting through useVaultSpriteSrc", async () => {
+  // 0.1.223: what useVaultSpriteSrc and the map rely on, as behavior: a loaded sprite notifies its subscribers with
+  // the paint id, and vaultSpriteSrc / vaultPinHtml then read the blob URL; the map rebuilds only for the worn paint.
+  resetVaultPaints();
+  try {
+    const heard: string[] = [];
+    const off = subscribeVaultPaints((paint) => heard.push(paint));
+    assert.equal(vaultSpriteSrc("amber", "paint-green"), "/sprites/vaults/amber.webp");
+    await loadVaultPaint("paint-green", ["amber"], { fetchVerified: async () => new Uint8Array([1]), createObjectURL: () => "blob:test/green-amber" });
+    assert.deepEqual(heard, ["paint-green"]);
+    assert.equal(vaultSpriteSrc("amber", "paint-green"), "blob:test/green-amber");
+    assert.ok(vaultPinHtml({ tier: "amber" }, { skin: "paint-green" }).includes('src="blob:test/green-amber"'));
+    assert.equal(shouldRebuildForPaint("paint-green", visibleLantern("green", null)), true);
+    assert.equal(shouldRebuildForPaint("paint-green", visibleLantern(null, "brass")), false);
+    off();
+  } finally {
+    resetVaultPaints();
+  }
+  // The React wiring has no DOM-free test, so these stay source checks.
   const shop = read("../components/keyline/PrintShop.tsx");
   assert.match(shop, /const src = useVaultSpriteSrc\("amber", skin\);/);
   assert.match(shop, /<img className="skin-swatch-vault" src=\{src\}/);
@@ -578,10 +599,10 @@ test("0.1.222 the vault card and the print shop read the painting through useVau
   const rule = /\.skin-swatch \.skin-swatch-vault\{([^}]*)\}/.exec(read("../../public/prop-art.css"));
   assert.ok(rule);
   assert.match(rule[1]!, /margin:0\b/);
-  // The map loads a worn paint and rebuilds its pins when a sprite lands; unsubscribes on unmount.
+  // The map loads a worn paint, rebuilds through shouldRebuildForPaint when a sprite lands, and unsubscribes.
   const map = read("../components/keyline/GameMap.tsx");
   assert.match(map, /if \(isVaultPaint\(skin\)\) void loadVaultPaint\(skin\);/);
-  assert.match(map, /const unsub = subscribeVaultPaints\(/);
+  assert.match(map, /subscribeVaultPaints\(\(paint\) => \{[\s\S]{0,200}shouldRebuildForPaint\(paint, visibleLantern\(st\.paints\.wornVault, st\.wardrobe\.lantern\)\)/);
   assert.match(map, /unsub\(\);/);
   // The 42 pins are on the packs host.
   assert.equal(Object.keys(VAULT_PAINT_PINS).length, 7);

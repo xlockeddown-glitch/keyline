@@ -15,7 +15,7 @@ import { cacheAnywhere, reachMult } from "@/game/scoutPerks";
 import { MAGNET_PULL_MS, bestReach, hasMagnet, magnetPick } from "@/game/carPerks";
 import { driveAccel, drivePace, perksAt } from "@/game/streakMile";
 import { boardPinHtml, cometPinHtml, counterPinHtml, shopPinHtml, stationPinHtml, vaultPinHtml, hearthPinHtml, hearthGhostVaultHtml, HEARTH_BOX, VAULT_SPRITE } from "@/game/pins";
-import { isVaultPaint, loadVaultPaint, subscribeVaultPaints } from "@/game/vaultPaints";
+import { isVaultPaint, loadVaultPaint, shouldRebuildForPaint, subscribeVaultPaints } from "@/game/vaultPaints";
 import { cometAt, cometId, cometStart, cometVault, cometWindow, cometWindowEnd, isComet } from "@/game/eventVault";
 import { gameNow, setDevClockShift } from "@/game/gameClock";
 import { FACET_COLOR, hearthOf, isHearthId } from "@/game/hearthVaults";
@@ -534,11 +534,12 @@ export function GameMap() {
     [],
   );
   // 0.1.222: a worn vault paint's sprites load on demand; the pins swap from the stock painting as they arrive (six
-  // tiers landing together make one rebuild).
+  // tiers landing together make one rebuild). A paint loaded elsewhere (a print-shop swatch) does not rebuild them.
   useEffect(() => {
     let wait = 0;
-    const unsub = subscribeVaultPaints(() => {
-      if (wait) return;
+    const unsub = subscribeVaultPaints((paint) => {
+      const st = useGame.getState();
+      if (wait || !shouldRebuildForPaint(paint, visibleLantern(st.paints.wornVault, st.wardrobe.lantern))) return;
       wait = window.setTimeout(() => {
         wait = 0;
         const L = Lref.current;
@@ -1862,8 +1863,7 @@ export function GameMap() {
                 : vaultPinHtml(poi, { cooling, lockout: cooling && v?.lockout === true, skin });
       const hearth = isHearthId(poi.id);
       const comet = isComet(poi.id) || poi.id === strayId;
-      // 0.1.102 Vault Keys: street vaults are 40 px SVG boxes standing on the CSS ground shadow.
-      // 0.1.159: the painted Comet vault is 48×58 (vault box ~40 px wide, plus the trail and the painted ring),
+      // 0.1.159: the painted Comet vault is 48×58 (the vault plus the trail and the painted ring),
       // anchored on the centre of its painted ring.
       // 0.1.160: painted street vaults are 48×50 with the foot of the box on the shadow; the Hearth box also holds
       // its name plate and field label under the painting, anchored at the vault's foot.

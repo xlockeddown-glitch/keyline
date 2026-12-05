@@ -19,6 +19,7 @@ import { TIER_VALUE } from "./rewards.ts";
 import { crateLoot } from "./crate.ts";
 import { V2_PALETTE, V2_SCOUTS } from "./coatLayer.ts";
 import type { Tier } from "./types";
+import { vaultPinHtml } from "./pins.ts";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const pocket = (white: number, blue: number): Record<Tier, number> => ({ white, blue, green: 0, amber: 0, red: 0, violet: 0 });
@@ -242,13 +243,12 @@ test("art wiring: the coat palette, the generated coat CSS and the lantern-skin 
 
 test("0.1.136 vault skins change the bands and leave the tier enamel (0.1.222: painted, no drawn case)", () => {
   const skins = read("../../public/wardrobe.css");
-  const pins = read("./pins.ts");
   const ids = [...Object.keys(LANTERN_SKINS), "paint-white", "paint-blue", "paint-green", "paint-amber", "paint-red", "paint-violet", "paint-prism"];
   // The --skin-* vars still drive the lantern art for every skin and paint.
   for (const id of ids) assert.match(skins, new RegExp(`\\[data-lantern="${id}"\\]\\{[^}]*--skin-cap-hi:`), id);
   // 0.1.222: the code-drawn SVG vault is gone, and with it the --vk-* case colours and .vk-* rules.
   assert.doesNotMatch(skins, /--vk-|\.vk-/);
-  assert.doesNotMatch(pins, /class="vk-|VK_CASE|VK_HUB|VK_SLOT|<svg/);
+  for (const skin of ids) assert.doesNotMatch(vaultPinHtml({ tier: "amber" }, { skin }), /vk-|<svg/, skin);
   // The shop copy describes the painted vault: bands change, the enamel keeps the key's colour.
   for (const c of Object.values(LANTERN_SKINS)) {
     assert.match(c.blurb, /\bbands\b/, c.id);

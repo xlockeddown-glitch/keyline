@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PACK_TIMEOUT_MS, setPackEnv } from "./packFetch.ts";
 import { vaultPinHtml, vaultSpriteSrc } from "./pins.ts";
-import { VAULT_PAINT_PINS, VAULT_PAINT_TIERS, isVaultPaint, loadVaultPaint, paintedVaultReady, resetVaultPaints, subscribeVaultPaints } from "./vaultPaints.ts";
+import { VAULT_PAINT_PINS, VAULT_PAINT_RETRY_MS, VAULT_PAINT_TIERS, isVaultPaint, loadVaultPaint, paintedVaultReady, resetVaultPaints, shouldRebuildForPaint, subscribeVaultPaints } from "./vaultPaints.ts";
 import type { Tier } from "./types";
 
 const PAINTS = ["paint-white", "paint-blue", "paint-green", "paint-amber", "paint-red", "paint-violet", "paint-prism"] as const;
@@ -122,7 +122,7 @@ test("0.1.222 concurrent loads share one request per sprite", async () => {
   }
 });
 
-test("0.1.222 a failed sprite stays on the stock painting, says nothing and is not fetched again", async () => {
+test("0.1.222 a failed sprite stays on the stock painting, says nothing and is not fetched again before the cool-down", async () => {
   const red = VAULT_PAINT_PINS["paint-red"];
   // red/red is a 404, red/green is the wrong bytes (fails the pin), red/blue is a network error; the rest are fine.
   const net = fakeNet((url) => {
@@ -146,7 +146,7 @@ test("0.1.222 a failed sprite stays on the stock painting, says nothing and is n
     const before = net.calls.length;
     await loadVaultPaint("paint-red");
     await loadVaultPaint("paint-red", ["red"]);
-    assert.equal(net.calls.length, before, "failures are remembered for the session");
+    assert.equal(net.calls.length, before, "failures wait out the cool-down");
     assert.equal(heard, 3);
   } finally {
     cleanup();
@@ -179,6 +179,123 @@ test("0.1.222 the env can be injected; a throwing fetch or an unknown id never t
     await loadVaultPaint("paint-green", ["green"], { fetchVerified: async () => new Uint8Array([1]), createObjectURL: () => "blob:fake/g" });
     assert.equal(vaultSpriteSrc("green", "paint-green"), "blob:fake/g");
   } finally {
+    cleanup();
+  }
+});
+
+/** An env with a hand-driven clock and a fetch the test settles. */
+function manualEnv() {
+  let t = 1_000_000;
+  const pending: { url: string; settle: (b: Uint8Array | null | Error) => void }[] = [];
+  let urls = 0;
+  const env = {
+    now: () => t,
+    fetchVerified: (pin: { url: string }) =>
+      new Promise<Uint8Array | null>((resolve, reject) => {
+        pending.push({ url: pin.url, settle: (b) => (b instanceof Error ? reject(b) : resolve(b)) });
+      }),
+    createObjectURL: () => `blob:test/${++urls}`,
+  };
+  const tick = () => new Promise<void>((r) => setImmediate(r));
+  return { env, pending, tick, advance: (ms: number) => (t += ms) };
+}
+
+test("0.1.223 listeners get the paint id; the map rebuilds only for the worn paint", async () => {
+  try {
+    const heard: string[] = [];
+    subscribeVaultPaints((paint) => heard.push(paint));
+    const ok = { fetchVerified: async () => new Uint8Array([1]), createObjectURL: () => "blob:test/x" };
+    await loadVaultPaint("paint-white", ["amber"], ok);
+    await loadVaultPaint("paint-violet", ["red", "blue"], ok);
+    assert.deepEqual(heard, ["paint-white", "paint-violet", "paint-violet"]);
+    assert.equal(shouldRebuildForPaint("paint-violet", "paint-violet"), true);
+    // The print shop's swatch loads paint-white while brass (or a metal, or another paint) is worn.
+    for (const worn of [null, undefined, "brass", "copper", "paint-violet"]) assert.equal(shouldRebuildForPaint("paint-white", worn), false, String(worn));
+  } finally {
+    cleanup();
+  }
+});
+
+test("0.1.223 a failed sprite is not refetched before the cool-down, then retries and lands", async () => {
+  const m = manualEnv();
+  try {
+    let heard = 0;
+    subscribeVaultPaints(() => heard++);
+    const first = loadVaultPaint("paint-blue", ["green"], m.env);
+    await m.tick();
+    assert.equal(m.pending.length, 1);
+    m.pending[0]!.settle(new Error("network down"));
+    await first;
+    assert.equal(paintedVaultReady("paint-blue", "green"), null);
+    m.advance(VAULT_PAINT_RETRY_MS - 1);
+    await loadVaultPaint("paint-blue", ["green"], m.env);
+    assert.equal(m.pending.length, 1, "no refetch inside the cool-down");
+    assert.equal(vaultSpriteSrc("green", "paint-blue"), "/sprites/vaults/green.webp");
+    m.advance(1);
+    const retry = loadVaultPaint("paint-blue", ["green"], m.env);
+    await m.tick();
+    assert.equal(m.pending.length, 2, "the next call after the cool-down retries");
+    m.pending[1]!.settle(new Uint8Array([1]));
+    await retry;
+    assert.equal(paintedVaultReady("paint-blue", "green"), "blob:test/1");
+    assert.equal(vaultSpriteSrc("green", "paint-blue"), "blob:test/1");
+    assert.equal(heard, 1, "only the success is announced");
+  } finally {
+    cleanup();
+  }
+});
+
+test("0.1.223 a second caller on an in-flight sprite resolves only after that fetch settles", async () => {
+  const m = manualEnv();
+  try {
+    let firstDone = false;
+    let secondDone = false;
+    const first = loadVaultPaint("paint-amber", ["violet"], m.env).then(() => (firstDone = true));
+    await m.tick();
+    const second = loadVaultPaint("paint-amber", ["violet"], m.env).then(() => (secondDone = true));
+    await m.tick();
+    assert.equal(m.pending.length, 1, "one request");
+    assert.equal(secondDone, false, "the second caller waits for the shared fetch");
+    assert.equal(firstDone, false);
+    m.pending[0]!.settle(new Uint8Array([1]));
+    await Promise.all([first, second]);
+    assert.equal(secondDone, true);
+    assert.equal(paintedVaultReady("paint-amber", "violet"), "blob:test/1");
+  } finally {
+    cleanup();
+  }
+});
+
+test("0.1.223 a digest-less fetch (fetchVerified null) stays on the stock painting", async () => {
+  try {
+    let heard = 0;
+    subscribeVaultPaints(() => heard++);
+    let made = 0;
+    await loadVaultPaint("paint-prism", TIERS, { fetchVerified: async () => null, createObjectURL: () => `blob:test/${++made}` });
+    assert.equal(made, 0);
+    assert.equal(heard, 0);
+    for (const tier of TIERS) {
+      assert.equal(paintedVaultReady("paint-prism", tier), null, tier);
+      assert.equal(vaultSpriteSrc(tier, "paint-prism"), `/sprites/vaults/${tier}.webp`, tier);
+    }
+  } finally {
+    cleanup();
+  }
+});
+
+test("0.1.223 resetVaultPaints revokes every blob URL and forgets the sprites", async () => {
+  const real = URL.revokeObjectURL;
+  const revoked: string[] = [];
+  URL.revokeObjectURL = (url: string) => void revoked.push(url);
+  try {
+    let n = 0;
+    await loadVaultPaint("paint-red", ["white", "blue"], { fetchVerified: async () => new Uint8Array([1]), createObjectURL: () => `blob:test/r${++n}` });
+    resetVaultPaints();
+    assert.deepEqual(revoked.sort(), ["blob:test/r1", "blob:test/r2"]);
+    assert.equal(paintedVaultReady("paint-red", "white"), null);
+    assert.equal(vaultSpriteSrc("blue", "paint-red"), "/sprites/vaults/blue.webp");
+  } finally {
+    URL.revokeObjectURL = real;
     cleanup();
   }
 });

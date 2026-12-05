@@ -12,8 +12,8 @@ export const VK_NUM: Record<Tier, string> = { white: "I", blue: "II", green: "II
 
 /**
  * 0.1.160 painted street vaults: Ryan's approved Gemini plate, cut to one transparent webp per tier
- * (public/sprites/vaults). The painting is finished art, so a painted pin is the wrapper and one <img>: no SVG, no
- * lockbar, no ring and no extra shadow. Cooling and lock-out are a CSS filter on the whole image (styles.css) and
+ * (public/sprites/vaults). The painting is finished art, so a painted pin is the wrapper and one <img>, with nothing
+ * drawn over it and no extra shadow. Cooling and lock-out are a CSS filter on the whole image (styles.css) and
  * the lock-out says so in the title. CSS box, map icon size and the anchor on the shared ground shadow:
  */
 export const VAULT_SPRITE = { w: 48, h: 50, anchor: [24, 45] } as const;

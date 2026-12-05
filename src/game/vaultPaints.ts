@@ -79,23 +79,33 @@ export function isVaultPaint(id: string | null | undefined): id is PaintId {
 export type VaultPaintEnv = {
   fetchVerified: (pin: PackPin) => Promise<Uint8Array | null>;
   createObjectURL: (blob: Blob) => string;
+  /** Clock for the retry cool-down (tests inject one). */
+  now: () => number;
 };
 
-const defaultEnv = (): VaultPaintEnv => ({ fetchVerified, createObjectURL: (b) => URL.createObjectURL(b) });
+const defaultEnv = (): VaultPaintEnv => ({ fetchVerified, createObjectURL: (b) => URL.createObjectURL(b), now: Date.now });
+
+/** A failed sprite is asked for again by the next load call this long after the failure (no timers). */
+export const VAULT_PAINT_RETRY_MS = 30_000;
 
 /** Verified blob URLs keyed `${paint}/${tier}`. */
 const ready = new Map<string, string>();
-/** Keys being fetched, and keys that failed this session (not fetched again until a reload). */
-const busy = new Set<string>();
-const failed = new Set<string>();
-const listeners = new Set<() => void>();
+/** Fetches in flight (a second caller awaits the same one), and when each failed key last failed. */
+const busy = new Map<string, Promise<void>>();
+const failedAt = new Map<string, number>();
+const listeners = new Set<(paint: string) => void>();
 
-/** Called whenever a painted vault becomes ready. Returns the unsubscribe. */
-export function subscribeVaultPaints(fn: () => void): () => void {
+/** Called with the paint id whenever one of its sprites becomes ready. Returns the unsubscribe. */
+export function subscribeVaultPaints(fn: (paint: string) => void): () => void {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
   };
+}
+
+/** The map rebuilds its pins only for a sprite of the paint it is showing. */
+export function shouldRebuildForPaint(loaded: string, worn: string | null | undefined): boolean {
+  return loaded === worn;
 }
 
 /** The verified sprite's blob URL, or null until it has loaded. */
@@ -104,37 +114,48 @@ export function paintedVaultReady(paint: string, tier: Tier): string | null {
 }
 
 /**
- * Fetch the paint's sprites (all six tiers by default) that are not loaded, in flight or failed. Never throws; a
- * failure just leaves that tier on the stock painting. Resolves once every requested fetch has settled.
+ * Fetch the paint's sprites (all six tiers by default) that are not loaded yet, joining any fetch already in flight.
+ * A tier that failed less than VAULT_PAINT_RETRY_MS ago is skipped; after that the next call tries it again. Never
+ * throws; a failure just leaves that tier on the stock painting. Resolves once every requested tier's fetch (its own
+ * or the one it joined) has settled.
  */
 export async function loadVaultPaint(paint: string, tiers: readonly Tier[] = VAULT_PAINT_TIERS, env: Partial<VaultPaintEnv> = {}): Promise<void> {
   if (!isVaultPaint(paint)) return;
   const e = { ...defaultEnv(), ...env };
-  const jobs = tiers.map(async (tier) => {
+  const jobs = tiers.map((tier) => {
     const key = `${paint}/${tier}`;
     const pin = VAULT_PAINT_PINS[paint][tier];
-    if (!pin || ready.has(key) || busy.has(key) || failed.has(key)) return;
-    busy.add(key);
-    try {
-      const bytes = await e.fetchVerified({ ...pin, remote: true });
-      if (!bytes) {
-        failed.add(key);
-        return;
-      }
-      ready.set(key, e.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "image/webp" })));
-    } catch {
-      failed.add(key);
-      return;
-    } finally {
-      busy.delete(key);
-    }
-    for (const fn of [...listeners]) {
+    if (!pin || ready.has(key)) return;
+    const inFlight = busy.get(key);
+    if (inFlight) return inFlight;
+    const last = failedAt.get(key);
+    if (last !== undefined && e.now() - last < VAULT_PAINT_RETRY_MS) return;
+    // Started after the busy entry is set, so even a fetch that throws at once leaves no stale entry.
+    const job = Promise.resolve().then(async () => {
       try {
-        fn();
+        const bytes = await e.fetchVerified({ ...pin, remote: true });
+        if (!bytes) {
+          failedAt.set(key, e.now());
+          return;
+        }
+        ready.set(key, e.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "image/webp" })));
+        failedAt.delete(key);
       } catch {
-        /* a listener's error is its own */
+        failedAt.set(key, e.now());
+        return;
+      } finally {
+        if (busy.get(key) === job) busy.delete(key);
       }
-    }
+      for (const fn of [...listeners]) {
+        try {
+          fn(paint);
+        } catch {
+          /* a listener's error is its own */
+        }
+      }
+    });
+    busy.set(key, job);
+    return job;
   });
   await Promise.all(jobs);
 }
@@ -150,6 +171,6 @@ export function resetVaultPaints() {
   }
   ready.clear();
   busy.clear();
-  failed.clear();
+  failedAt.clear();
   listeners.clear();
 }

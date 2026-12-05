@@ -4036,9 +4036,7 @@ h3 {
 [data-testid="satchel-rows"] .jr-row { padding: 4px 0; }
 [data-testid="satchel-rows"] .jr-row > .jr-tap { margin: 0; }
 
-/* 0.1.102 Vault Keys: the street-vault box and painted key sprites (public/sprites/keys). 0.1.222: the code-drawn
-   SVG vault is gone; every street vault is a painting (0.1.160 rules below). */
-.vault-pin.vault-pin{ width:40px; height:44px; place-items:end center }
+/* 0.1.102 Vault Keys: the painted key sprites (public/sprites/keys). */
 .match-pin{ width:14px; height:30px; transform:rotate(-18deg) }
 .key-pin-art{ display:block; height:100%; width:auto; filter:drop-shadow(0 0 4px var(--glow)) }
 img.match-glyph{ width:auto; filter:drop-shadow(1px 2px 2px #0009) }
@@ -4077,7 +4075,7 @@ img.match-glyph{ width:auto; filter:drop-shadow(1px 2px 2px #0009) }
 .hearth-hero-art{ height:78px }
 
 /* 0.1.107 Vault Keys lock-out. The striped bar is the vault card's LOCKED line (.lockout-bar); a painted pin dims. */
-.vault-pin.locked-out{ position:relative; --lock:#ff4a4a }
+.vault-pin.locked-out{ position:relative }
 .lockout-bar{ display:inline-block; margin-bottom:8px; padding:3px 10px; font-size:12px; letter-spacing:.06em; color:#ffd6d6;
   background:repeating-linear-gradient(135deg,#7a0d0d 0 6px,#2a0606 6px 12px); border:1px solid #ff4a4a; border-radius:4px }
 
@@ -4224,12 +4222,9 @@ img.match-glyph{ width:auto; filter:drop-shadow(1px 2px 2px #0009) }
   .ho-title{ font-size:21px } .ho-sub{ font-size:13.5px } .ho-row{ font-size:14px; padding:10px 0 }
   .ho-bar{ height:7px }
 }
-.vault-pin.ho-vault{ width:104px; height:104px; place-items:center }
 .ho-bars i{ height:44px } .ho-bars{ gap:10px }
-@media (max-width: 640px){ .vault-pin.ho-vault{ width:70px !important; height:70px !important } .ho-bars i{ height:30px } .ho-bars{ gap:6px } }
-/* The map pin's halo sits above the box; on the hero the glow is the centered drop-shadow only. */
-.vault-pin.ho-vault::before, .vault-pin.ho-vault::after{ display:none !important }
-@media (max-width: 640px){ .hearth-owner{ top:122px; max-height:calc(100dvh - 132px) } .vault-pin.ho-vault{ width:80px !important; height:80px !important } .ho-bars i{ height:34px } }
+@media (max-width: 640px){ .ho-bars i{ height:30px } .ho-bars{ gap:6px } }
+@media (max-width: 640px){ .hearth-owner{ top:122px; max-height:calc(100dvh - 132px) } .ho-bars i{ height:34px } }
 .ho-art{ column-gap:3px }
 /* 0.1.160: the owner card's vault is the Hearth painting: no copper tint or glow filter on it; polish brightens it. */
 .ho-vault.is-painted{ width:96px; height:104px; filter:none }
