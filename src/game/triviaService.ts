@@ -5,7 +5,7 @@ import { autopilotStrike, perkFavs, regenHit } from "./carPerks.ts";
 import { isCarId, type CarId } from "./cars.ts";
 import { doubleUpHit, rummageHit, scoutOf, shellBackHit, strikeOption } from "./scoutPerks.ts";
 import type { Sql } from "../lib/db.ts";
-import { lockable, lockoutLeftFor, lockoutMs, noteLockout } from "./lockout.ts";
+import { lockable, lockoutLeftForWalker, lockoutMs, noteLockout } from "./lockout.ts";
 import { loadRecent, noteDealt } from "./triviaRecent.ts";
 import { randomCat } from "./triviaMeta.ts";
 import { paintsForEvent, shadowPaints } from "./shadowRoll.ts";
@@ -403,9 +403,10 @@ export async function dealFor(deps: TriviaDeps, viewer: Viewer, input: DealInput
     }
   }
   // 0.1.107: a vault locked out after a wrong answer deals nothing until the ledger's unlock time.
+  // 0.1.220: read across every linked sign-in, so another sign-in of the same walker can't skip the lock.
   if (deps.sql && viewer.userId && lockable(input.poiId)) {
     try {
-      const leftMs = await lockoutLeftFor(sql ?? (await deps.sql()), viewer.userId, input.poiId, deps.now());
+      const leftMs = await lockoutLeftForWalker(sql ?? (await deps.sql()), viewer.userId, input.poiId, deps.now());
       if (leftMs > 0) return { ok: false, reason: "locked-out", leftMs };
     } catch (e) {
       console.warn("[trivia] lockout read failed", e instanceof Error ? e.message : e);
@@ -734,7 +735,9 @@ export async function grade(deps: TriviaDeps, viewer: Viewer, input: GradeInput)
   const lockMs = !correct && t.k != null && lockTier && lockable(lockPoi) ? lockoutMs(lockTier) : 0;
   if (lockMs && signedIn && !replay && deps.sql) {
     try {
-      await noteLockout(await deps.sql(), viewer.userId!, lockPoi, now + lockMs);
+      // 0.1.220: written under the canonical (primary) id, shared by every linked sign-in.
+      const lockSql = await deps.sql();
+      await noteLockout(lockSql, await canonicalId(lockSql, viewer.userId!), lockPoi, now + lockMs);
     } catch (e) {
       console.warn("[trivia] lockout write failed", e instanceof Error ? e.message : e);
     }

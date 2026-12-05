@@ -303,6 +303,64 @@ test("0.1.107 lock-out: a wrong keyed answer writes a ledger row and the server 
   assert.ok(gm.ok && gm.lockoutMs === LOCKOUT_SHORT_MS);
 });
 
+test("0.1.220 lock-out follows the walker across linked sign-ins (player_links), not just the session id", async () => {
+  const { LOCKOUT_SHORT_MS, lockoutKey } = await import("./lockout.ts");
+  const link = (sql: Sql, alias: string, primary: string) => sql`insert into player_links (alias_id, primary_id, how) values (${alias}, ${primary}, 'code')`;
+  const missAt = async (d: TriviaDeps, clock: { t: number }, userId: string) => {
+    const r = await dealFor(d, { userId }, dealIn());
+    if (!r.ok) return assert.fail(`deal for ${userId}`);
+    clock.t += 3000;
+    const g = await grade(d, { userId }, { token: r.token, choice: "nope", clientMs: 2900 });
+    assert.ok(g.ok && !g.correct && g.lockoutMs === LOCKOUT_SHORT_MS);
+  };
+
+  // Miss on the primary: the linked alias is refused there too, an unrelated walker and another vault are not.
+  {
+    const sql = await db();
+    await link(sql, "ann-alias", "ann");
+    const clock = { t: Date.UTC(2026, 11, 4, 12) };
+    const other: Poi = { ...LAMP, id: "other-vault", name: "Other Vault" };
+    const d: TriviaDeps = { ...depsAt(clock, sql), namedPoi: (_city, id) => (id === LAMP.id ? LAMP : id === other.id ? other : null) };
+    await missAt(d, clock, "ann");
+    clock.t += 60_000;
+    assert.deepEqual(await dealFor(d, { userId: "ann-alias" }, dealIn()), { ok: false, reason: "locked-out", leftMs: LOCKOUT_SHORT_MS - 60_000 });
+    assert.ok((await dealFor(d, { userId: "bob" }, dealIn())).ok, "an unrelated walker is not locked");
+    assert.ok((await dealFor(d, { userId: "ann-alias" }, dealIn({ poiId: other.id }))).ok, "another vault is not locked");
+    // The lock runs out for the alias too, and a right answer from the alias then grades clean.
+    clock.t += LOCKOUT_SHORT_MS;
+    const open = await dealFor(d, { userId: "ann-alias" }, dealIn());
+    if (!open.ok) return assert.fail("alias deals once the lock-out runs out");
+    clock.t += 1000;
+    const hit = await grade(d, { userId: "ann-alias" }, { token: open.token, choice: "Colorado", clientMs: 900 });
+    assert.ok(hit.ok && hit.correct && hit.lockoutMs === undefined);
+    assert.ok((await dealFor(d, { userId: "ann" }, dealIn())).ok, "primary is open again too");
+  }
+
+  // Miss on the alias: the row is written under the primary id, and the primary is refused.
+  {
+    const sql = await db();
+    await link(sql, "ann-alias", "ann");
+    const clock = { t: Date.UTC(2026, 11, 4, 12) };
+    const d = depsAt(clock, sql);
+    await missAt(d, clock, "ann-alias");
+    const rows = await sql<{ user_id: string }>`select user_id from wallet_ledger where op_key = ${lockoutKey(LAMP.id)}`;
+    assert.deepEqual(rows.map((r) => r.user_id), ["ann"], "written under the canonical id");
+    assert.deepEqual(await dealFor(d, { userId: "ann" }, dealIn()), { ok: false, reason: "locked-out", leftMs: LOCKOUT_SHORT_MS });
+  }
+
+  // Bypass attempt: miss on A, then link A to B after the miss (a legacy row under the alias id). B is still refused.
+  {
+    const sql = await db();
+    const clock = { t: Date.UTC(2026, 11, 4, 12) };
+    const d = depsAt(clock, sql);
+    await missAt(d, clock, "ann-alias");
+    await link(sql, "ann-alias", "ann");
+    clock.t += 30_000;
+    assert.deepEqual(await dealFor(d, { userId: "ann" }, dealIn()), { ok: false, reason: "locked-out", leftMs: LOCKOUT_SHORT_MS - 30_000 });
+    assert.ok((await dealFor(d, { userId: "bob" }, dealIn())).ok, "an unrelated walker is not locked");
+  }
+});
+
 test("0.1.159 Comet vault: server clock + baked spot only, once per window, a replay pays once", async () => {
   const { COMET_SKEW_MS, cometById, cometEnd, cometId, cometOfWindow, cometStart, cometWindow } = await import("./eventVault.ts");
   const { syncPlayer } = await import("./walletApply.ts");

@@ -7,6 +7,7 @@
  */
 import type { Sql } from "../lib/db.ts";
 import type { Tier } from "./types.ts";
+import { groupIds } from "./playerLinks.ts";
 
 export const LOCKOUT_SHORT_MS = 3 * 60_000;
 export const LOCKOUT_LONG_MS = 5 * 60_000;
@@ -40,6 +41,17 @@ export async function noteLockout(sql: Sql, userId: string, poiId: string, until
 export async function lockoutLeftFor(sql: Sql, userId: string, poiId: string, now: number): Promise<number> {
   const rows = await sql<{ detail: string }>`select detail from wallet_ledger where user_id = ${userId} and op_key = ${lockoutKey(poiId)}`;
   return lockoutLeft(rows[0]?.detail, now);
+}
+
+/**
+ * 0.1.220: the lock-out a walker sees, across every linked sign-in (player_links). New rows are written under the
+ * canonical (primary) id, but a row written under an alias before 0.1.220, or before the link was made, still
+ * counts: the longest lock in the group wins, so signing in as another linked account can't skip it.
+ */
+export async function lockoutLeftForWalker(sql: Sql, userId: string, poiId: string, now: number): Promise<number> {
+  let left = 0;
+  for (const id of await groupIds(sql, userId)) left = Math.max(left, await lockoutLeftFor(sql, id, poiId, now));
+  return left;
 }
 
 /** Countdown text for a lock-out, m:ss. */
