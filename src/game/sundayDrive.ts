@@ -57,11 +57,12 @@ export const SUNDAY_MIN_GAP_MS = 1_000;
 /** 0.1.225: a leg whose gap since the previous ping is longer than this earns nothing (the clock still moves, so the
  *  next ping starts a fresh leg). Waiting cannot bank time for one big ping. */
 export const SUNDAY_MAX_WINDOW_MS = 30_000;
-/** 0.1.225: the receipt-jitter allowance is this fraction of the gap, never more than DAILY_JITTER_MS. */
-export const SUNDAY_JITTER_FRAC = 0.2;
+/** 0.1.225: the receipt-jitter allowance is this fraction of the gap, never more than DAILY_JITTER_MS (0.21 since
+ *  0.1.226, so the top coat's 8 s flush received a full 1.5 s early still passes). */
+export const SUNDAY_JITTER_FRAC = 0.21;
 /**
- * 0.1.225: the receipt-jitter allowance for a leg of `elapsedMs`: min(DAILY_JITTER_MS, 20% of the gap). At the
- * client's 8 s flush it is the full 1.5 s (as before 0.1.225); at 1 s pings it is 0.2 s, so many small pings cannot
+ * 0.1.225: the receipt-jitter allowance for a leg of `elapsedMs`: min(DAILY_JITTER_MS, 21% of the gap). At the
+ * client's 8 s flush it is the full 1.5 s (as before 0.1.225); at 1 s pings it is 0.21 s, so many small pings cannot
  * each add a flat 1.5 s.
  */
 export function sundayJitterMs(elapsedMs: number): number {

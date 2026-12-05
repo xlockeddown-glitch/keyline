@@ -1,5 +1,5 @@
 // 0.1.225 Sunday Drive timing hardening: a gap over SUNDAY_MAX_WINDOW_MS (30 s) earns nothing, the receipt-jitter
-// allowance is proportional to the gap (sundayJitterMs: 20%, at most DAILY_JITTER_MS), and the first ping of a new
+// allowance is proportional to the gap (sundayJitterMs: 21% since 0.1.226, at most DAILY_JITTER_MS), and the first ping of a new
 // Chicago day is judged over SUNDAY_OPEN_MS (prev_at is cleared on the day turn). Same PGLite harness and pinned
 // clock as sundayDrive0181.test.ts. Nothing here touches the network.
 import { lampGiftClock, welcomeClock } from "./lampGift.ts";
@@ -71,13 +71,13 @@ const capOf = (e: number, ceiling = FOOT) => ((e + sundayJitterMs(e)) / 1000) * 
 
 test("rules: the window, the proportional jitter allowance and its values", () => {
   assert.equal(SUNDAY_MAX_WINDOW_MS, 30_000);
-  assert.equal(SUNDAY_JITTER_FRAC, 0.2);
+  assert.equal(SUNDAY_JITTER_FRAC, 0.21);
   assert.equal(DAILY_JITTER_MS, 1500, "the upper bound is still the walk board's jitter");
-  assert.equal(sundayJitterMs(1000), 200);
+  assert.equal(sundayJitterMs(1000), 210);
   assert.equal(sundayJitterMs(8000), 1500, "the client's 8 s flush keeps the old 1.5 s");
   assert.equal(sundayJitterMs(30_000), 1500);
   assert.equal(sundayJitterMs(7500), 1500);
-  assert.equal(sundayJitterMs(5000), 1000);
+  assert.equal(sundayJitterMs(5000), 1050);
   // The window: 30,001 ms earns nothing even for a tiny, slow-enough, legal leg; exactly 30,000 ms is still a leg.
   assert.equal(sundayLeg("walk", 20, SUNDAY_MAX_WINDOW_MS + 1, FOOT), 0);
   assert.equal(sundayLeg("walk", 20, SUNDAY_MAX_WINDOW_MS, FOOT), 20);
@@ -99,23 +99,22 @@ test("honest walkers still pass at the 8 s flush; the top coat's boundary under 
   assert.equal(sundayLeg("walk", top, 8000, FOOT), top, "on time");
   assert.equal(sundayLeg("walk", top, 9500, FOOT), top, "received late");
   assert.equal(sundayLeg("walk", top, 6600, FOOT), top, "received 1.4 s early");
-  // KNOWN EDGE of the decided 20% fraction: received a full 1.5 s early (6.5 s) the allowance is min(1.5, 1.3) s,
-  // so the cap is 7.8 s * 1.02 = 7.956 s of top pace, just under the 8 s walked; the old flat rule (8.16 s) passed
-  // it. Only the top coat at exactly the ceiling, compressed by more than ~1.46 s, is affected, and only that leg.
-  assert.equal(sundayLeg("walk", top, 6500, FOOT), 0);
-  assert.ok(capOf(6536) >= top && capOf(6530) < top, "the boundary sits at ~6.53 s");
+  // 0.1.226 (penguin coat): received a full 1.5 s early (6.5 s) the allowance is min(1.5, 1.365) s, so the cap is
+  // 7.865 s * 1.02 = 8.022 s of top pace, over the 8 s walked: the full leg is kept (at 20% it was 7.956 s and lost).
+  assert.equal(sundayLeg("walk", top, 6500, FOOT), top, "received a full 1.5 s early");
+  assert.ok(capOf(6478) >= top && capOf(6477) < top, "the boundary sits at ~6.48 s");
 });
 
-test("splitting a leg into ~1 s pings cannot beat ~1.22x the on-foot ceiling", () => {
+test("splitting a leg into ~1 s pings cannot beat ~1.23x the on-foot ceiling", () => {
   const gap = 1005;
   // 2x the ceiling every 1.005 s: rejected every time (the old flat 1.5 s allowed ~2.55x here).
   const fast = Math.floor(2 * FOOT * (gap / 1000));
   assert.ok(fast <= ((gap + DAILY_JITTER_MS) / 1000) * FOOT * SUNDAY_SLACK, "the old rule would have taken it");
   assert.equal(sundayLeg("walk", fast, gap, FOOT), 0);
-  // 1.15x is under the bound and is accepted: documents the bound, (1 + 0.2) * 1.02 = 1.224x.
+  // 1.15x is under the bound and is accepted: documents the bound, (1 + 0.21) * 1.02 = 1.2342x.
   const ok = Math.floor(1.15 * FOOT * (gap / 1000));
   assert.equal(sundayLeg("walk", ok, gap, FOOT), ok);
-  assert.ok(Math.abs((1 + SUNDAY_JITTER_FRAC) * SUNDAY_SLACK - 1.224) < 1e-9);
+  assert.ok(Math.abs((1 + SUNDAY_JITTER_FRAC) * SUNDAY_SLACK - 1.2342) < 1e-9);
   // 60 simulated pings through the pure step: every 2x leg is rejected; the 1.15x run's total stays under 1.25x.
   for (const [mult, expectAll] of [[2, false], [1.15, true]] as const) {
     let m: SundayMeter | null = null;

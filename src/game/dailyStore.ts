@@ -63,8 +63,8 @@ type DailyStore = {
 const isProgress = (p: unknown): p is DailyProgress =>
   Boolean(p) && typeof (p as DailyProgress).day === "string" && typeof (p as DailyProgress).city === "string";
 
-/** The 0.0.43 single-run save, if any (also read by the game store to carry over its paid day). */
-export function loadLegacyDaily(): DailyProgress | null {
+/** The 0.0.43 single-run save, if any (read by load() when there is no per-city save). */
+function loadLegacyDaily(): DailyProgress | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(LEGACY_KEY);

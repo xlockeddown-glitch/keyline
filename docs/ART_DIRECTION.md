@@ -1,12 +1,12 @@
 # Keyline art direction
 
-**Status: direction approved with 0.1.134.** Use it for new and changed art so later passes match. A slice changes the surfaces it names. 0.1.135: the counter sign carries three vault keys, not matches. 0.1.162: the print shop, street counter, outfitter, station sign and notice board are Ryan's approved paintings; see the last section, which replaces the pixel-prop and enamel-plate notes for those five.
+**Status: direction approved with 0.1.134.** Use it for new and changed art so later passes match. A slice changes the surfaces it names. 0.1.135: the counter sign carries three vault keys, not matches. 0.1.162: the print shop, street counter, outfitter, station sign and notice board are Ryan's approved paintings; see the last section, which replaces the pixel-prop and enamel-plate notes for those five. 0.1.226: vaults and keys are paintings (see "Painted vaults and keys"); the code-drawn SVG vault is gone.
 
 The older note [`visual-direction.md`](visual-direction.md) still holds on one point: the basemap stays real OSM tiles. This file is the contract for everything drawn on top.
 
 ## The standard
 
-New sprites and scenes use Gemini pictures: outlined cartoon or painterly art, as in the airport scene and the three airliner poses. Pieces drawn entirely in code stay only where they already work; this does not replace explicit layer contracts such as the layered SVG vaults. The 0.1.162 section below remains authoritative for its five painted service surfaces.
+New sprites and scenes use Gemini pictures: outlined cartoon or painterly art, as in the airport scene and the three airliner poses. Pieces drawn entirely in code stay only where they already work; this does not replace explicit layer contracts such as the painted vaults below. The 0.1.162 section below remains authoritative for its five painted service surfaces.
 
 Asset preparation follows the approved mock-before-code rule below:
 
@@ -29,7 +29,7 @@ Ryan approved these four rules. They bind every art slice.
 3. The builder inspects its own 4x close-ups on every variant and fixes anything floating, blown out or misplaced before reporting.
 4. One rework round at most. If it still fails, drop the slice and tell Ryan.
 
-0.1.134 demonstrates the proposed rules on two surfaces only: the street counter and the print shop. The outfitter pin, notice board, vaults, scouts, cars and houses were left as they are.
+0.1.134 demonstrates the proposed rules on two surfaces only: the street counter and the print shop. The outfitter pin, notice board, vaults, scouts, cars and houses were left as they are (vaults have since been painted, 0.1.160 to 0.1.222).
 
 ## What the words mean in this repo
 
@@ -48,7 +48,7 @@ Keyline is mixed media. Do not force one treatment onto every layer.
 | Layer | Treatment now | Examples | Proposed |
 | --- | --- | --- | --- |
 | City | Real OSM tiles, darkened by the app. Never paint over the basemap. | Leaflet `atlas-tiles` in `GameMap.tsx` | Unchanged. |
-| Vaults | Layered SVG. Tier colour lives on the glyph, numeral and slot. Brass trim is the stock case. | `vaultSvg` in `src/game/pins.ts` | A print-shop skin recolours the case only (face, side, trim, bar, bolts). Do not replace with a bitmap. Do not recolour the glyph, numeral or slot. |
+| Vaults | Brass-and-enamel paintings, one webp per tier (and per skin). Tier colour is the enamel; a numeral plaque I–VI. | `vaultSpriteSrc` / `vaultPinHtml` in `src/game/pins.ts`, `public/sprites/vaults/` | See "Painted vaults and keys". A skin is another painting, never CSS or SVG over the art. |
 | Service signs | Enamel plate, cream border `#ece4d6`, post. Station `#1c2b3a` + train. Board `#4b1c22` + `!`. Counter **was** `#1c2e24` in `src/styles.css`, then a painted PNG covered it. | `.station-pin`, `.board-pin`, `.counter-pin` | Painted props may replace the plate, but they keep that place's enamel colour so the pin still matches its sign. |
 | Small props | Chunky pixel PNG, transparent ground. | `print-shop.png`, `street-counter-v2.png`, `outfitter-front.png`, `public/sprites/key.png` | Pixel grid, nearest-neighbour scale, `image-rendering: pixelated`, one dark outline. Checked at the CSS box, not at source size. |
 | Scouts | Painted chibi sheets, 192px cells. A coat is a mask recolour, not a new body. | `public/sprites/scouts/*-v2.png`, `src/game/coatLayer.ts` | Stay smooth. Do not pixelate. Do not redraw a scout inside a prop slice. |
@@ -87,7 +87,7 @@ Materials used by the existing props and signs, and by the 0.1.134 drawings (`sc
 | --- | --- | --- |
 | Brass highlight | `#e0c788` | `public/lantern-art.css` `--skin-cap-hi` fallback |
 | Brass mid | `#c9a35e` | `--color-vault-amber`, lantern caps |
-| Brass shadow | `#6e5320` / `#8a6a38` | `vaultSvg` brass gradient, lantern-art `--skin-cap-lo` |
+| Brass shadow | `#6e5320` / `#8a6a38` | lantern-art `--skin-cap-lo` |
 | Wood shadow | `#1a1410` / `#2a2218` | Vault stroke, lantern-art shop body |
 | Cream enamel | `#ece4d6` | `.service-sign` border, station train, board `!` |
 | Counter enamel | `#1c2e24` | `.counter-pin .service-sign` in `src/styles.css` |
@@ -100,7 +100,7 @@ Tier colours on a prop are the vault list above, in ladder order. Key stock uses
 
 ## Light
 
-- Key light is upper left. Brass and wood take a light edge on the top and left, a dark edge on the bottom and right. The UI already does this (`shade` in the prop script; brass gradients in `vaultSvg` and `lantern-art.css`).
+- Key light is upper left. Brass and wood take a light edge on the top and left, a dark edge on the bottom and right. The UI already does this (`shade` in the prop script; brass gradients in `lantern-art.css`; the painted vaults and keys are lit the same way).
 - A lamp is a local warm light: amber glass, a hotter core, a short falloff on nearby wood. It is not a flat yellow circle and not a magenta glow.
 - Glass keeps the tier hue. Metal skins recolour cap, rim and post only (`public/wardrobe.css`, tested in `src/game/cosmetics.test.ts`). A print-shop lantern in a window is amber because the room is lit, not because the tier changed.
 - Map contact shadow is the shared ellipse `.world-obj.has-shadow::before` in `src/styles.css`. Do not paint a second large blob under a pin.
@@ -171,7 +171,7 @@ Cars, houses and scout sheets do not get `image-rendering: pixelated`.
 - Don't give the print shop the outfitter's red/cream awning. That pairing is the bug 0.1.134 is showing how to stop.
 - Don't paint a new product, price, or button into the art.
 - Don't pixelate a car, a house, or a scout to "match" a stall.
-- Don't replace a vault SVG with a PNG in a prop slice.
+- Don't repaint a vault or key in a prop slice, and don't lay CSS or SVG over a vault painting.
 - Don't use magenta, pure `#ffff00`, or a saturated rainbow.
 - Don't treat the palette and silhouette notes as a new approval beyond what this file already says. The four slice rules above are approved.
 
@@ -197,11 +197,15 @@ Changed:
 Left on purpose:
 
 - `outfitter-front.png` and its candy-stripe awning, including the magenta fringe.
-- Notice board, vaults, scouts, cars, houses, journal, prices.
+- Notice board, vaults (painted later, 0.1.160 onward), scouts, cars, houses, journal, prices.
 
-## 0.1.136 vault skins
+## Painted vaults and keys (replaces the 0.1.136 SVG vault skins)
 
-The four print-shop metal skins (and vault paint, including prism) recolour the vault SVG case. Stock is the steel-and-brass drawing with no skin attribute. The glyph, numeral and slot stay on the tier colour. Hearth pins stay copper. No new prices, ids or motion.
+- 0.1.160 painted the street vault pins; 0.1.211 repainted the six vaults and six keys as brass-and-enamel (enamel in the tier colour, numeral plaque, brass keys with enamel bows) and the Hearth to match. Stock: `public/sprites/vaults/<tier>.webp`, keys `public/sprites/keys/<tier>.webp`, Hearth `public/sprites/vaults/hearth.webp`.
+- 0.1.221: the four metal skins (copper, iron, verdigris, nickel) are the same paintings with the trim repainted in the metal, `public/sprites/vaults/<skin>/<tier>.webp`, same canvas and anchor as stock.
+- 0.1.222: the six vault paints and prism are paintings too, not shipped in `public/`. They load on demand from the keyline-packs Pages host, pinned by sha256 in `VAULT_PAINT_PINS` (`src/game/vaultPaints.ts`), verified, and served as blob URLs; until one arrives, or if it never does, the stock painting stands in. The SVG vault was deleted.
+- 0.1.223: a paint sprite that failed is tried again on the next load after `VAULT_PAINT_RETRY_MS` (30 s).
+- A pin is a wrapper and one `<img>`; locked and cooling are a filter on the whole image. No new prices, ids or motion.
 
 ## 0.1.162 painted shops and signs
 

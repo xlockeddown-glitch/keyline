@@ -58,10 +58,19 @@ async function run(look) {
       if (await b.count()) await b.first().click().catch(() => {});
     }
     if (look.blob) {
+      // Every street vault pin's sprite, not just one: a slow paint can still be stock otherwise.
+      const sel = ".vault-pin:not(.hearth-pin, .comet-pin, .vault-hero) .vault-sprite";
       res.blob = await page
-        .waitForFunction(() => [...document.querySelectorAll(".vault-pin:not(.hearth-pin) .vault-sprite")].some((i) => i.getAttribute("src").startsWith("blob:")), null, { timeout: 45000 })
+        .waitForFunction((s) => {
+          const imgs = [...document.querySelectorAll(s)];
+          return imgs.length > 0 && imgs.every((i) => i.getAttribute("src").startsWith("blob:"));
+        }, sel, { timeout: 45000 })
         .then(() => true, () => false);
-      if (!res.blob) fails.push("paint sprites never arrived as blob: URLs (still stock)");
+      if (!res.blob) {
+        const stock = await page.evaluate((s) =>
+          [...document.querySelectorAll(s)].filter((i) => !i.getAttribute("src").startsWith("blob:")).map((i) => i.getAttribute("src")), sel);
+        fails.push(`paint sprites not all blob: URLs after 45 s; still stock: ${stock.join(", ") || "(no pins)"}`);
+      }
     }
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${out}/${look.name}-map.png` });

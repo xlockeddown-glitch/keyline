@@ -1,7 +1,7 @@
 /** Bump on each publish: 0.0.01 → … → 0.0.99 → 0.1.0 → 0.1.1 (package.json needs valid semver, so no "0.1.00"). Keep in sync with package.json "version". */
-export const APP_VERSION = "0.1.225";
+export const APP_VERSION = "0.1.226";
 /** Cache-bust token for hashed /assets JS. */
-export const PUBLISH_STAMP = "k1225a";
+export const PUBLISH_STAMP = "k1226a";
 /** Stylesheet outside /assets — that prefix caches 404s for a year. Smoke asserts this path 200. */
 export const SHEET_HREF = "/sheet-k07d.css";
 
@@ -326,3 +326,4 @@ export const SHEET_HREF = "/sheet-k07d.css";
 // 0.1.223: vault cleanup — the dead SVG-era vault CSS and comments are gone, the vault QA script works with the painted vaults, a paint sprite that failed to load is tried again after 30 s instead of staying stock until a reload, and loading a paint you aren't wearing (a print-shop swatch) no longer rebuilds the map pins; nothing changes for players (k1223a).
 // 0.1.224: Sunday Drive retune — driving now needs 5 km for each 25-coin pay, walking still pays every 1 km, and the 8 pays a Chicago day (200 coin) are shared by walking and driving; one weighted meter on the server (a walked metre adds 5 units, a driven metre 1, a pay every 5,000 units; the mode is the device's claim, but a walk-claimed leg is judged against the on-foot ceiling, so lying never earns the faster rate), the existing column reused, no migration; the HUD chip counts pays ("Sunday Drive n/8") and the Field Guide says so (k1224a).
 // 0.1.225: Sunday Drive timing hardening — a gap over 30 s since the last ping earns nothing, the receipt-jitter allowance scales with the gap (20%, at most 1.5 s) so many tiny pings cannot add a flat allowance each, and the first ping of a new Chicago day is judged over a fixed short window instead of the time since yesterday; no change for honest players, no migration (k1225a).
+// 0.1.226: cleanup — no player-facing change: ART_DIRECTION describes the painted vaults and keys, the unused template multiplayer code and npm dependencies are gone, questServer tests run in their own step, and the on-foot receipt-jitter fraction is 21% so the fastest coat's 8 s flush received a full 1.5 s early keeps its leg (k1226a).

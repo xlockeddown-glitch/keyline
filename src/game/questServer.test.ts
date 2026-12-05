@@ -4,7 +4,7 @@ import { lampGiftClock, welcomeClock } from "./lampGift.ts";
 welcomeClock.cutoff = "2999-01-01T00:00:00Z";
 // 0.1.43: these tests predate the free lantern gift; keep it out of their wallets (lampGift.test.ts covers it).
 lampGiftClock.cutoff = "2000-01-01T00:00:00Z";
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
@@ -37,8 +37,15 @@ function sqlOf(db: PGlite): Sql {
 
 const mig = (name: string) => readFileSync(new URL(`../../migrations/${name}`, import.meta.url), "utf8");
 
+// Issue #28: every test gets its own PGlite (db() below), closed after the test so instances do not pile up in
+// memory; package.json runs this file in its own `node --test` step.
+const opened: PGlite[] = [];
+afterEach(async () => {
+  for (const pg of opened.splice(0)) await pg.close();
+});
 async function db() {
   const pg = new PGlite();
+  opened.push(pg);
   await pg.exec(`create table if not exists player_links (alias_id text primary key, primary_id text not null, how text not null, linked_at timestamptz not null default now())`);
   await pg.exec(mig("0016_player_wallet.sql"));
   await pg.exec(mig("0003_plate_events.sql"));
