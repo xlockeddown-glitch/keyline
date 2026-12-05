@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CITY_LIST } from "./data.ts";
 import { RARITY_LADDER as TIERS } from "./rarity.ts";
-import { HEARTH_BOX, HEARTH_SPRITE, PAINTED_PIN, VAULT_SPRITE, VAULT_SVG_BOX, boardPinHtml, cometPinHtml, cometPinState, counterPinHtml, hearthGhostVaultHtml, hearthPinHtml, pinTier, shopPinHtml, stationPinHtml, vaultPinHtml, vaultSkinned, vaultSvg } from "./pins.ts";
+import { HEARTH_BOX, HEARTH_SPRITE, PAINTED_PIN, PAINTED_VAULT_SKINS, VAULT_SPRITE, VAULT_SVG_BOX, boardPinHtml, cometPinHtml, cometPinState, counterPinHtml, hearthGhostVaultHtml, hearthPinHtml, pinTier, shopPinHtml, stationPinHtml, vaultPinHtml, vaultSkinned, vaultSpriteSrc, vaultSvg } from "./pins.ts";
 import { visibleLantern } from "./paint.ts";
 import { FACET_COLOR } from "./hearthVaults.ts";
 import { isFareDesk } from "./ticket.ts";
@@ -285,12 +285,13 @@ test("0.1.160 a worn print-shop skin or vault paint keeps the skinnable SVG vaul
   assert.equal(vaultSkinned(null), false);
   assert.equal(vaultSkinned(undefined), false);
   assert.equal(vaultSkinned("brass"), false);
-  for (const id of ["copper", "iron", "verdigris", "nickel", "paint-amber", "paint-prism"]) assert.equal(vaultSkinned(id), true, id);
+  // 0.1.221: the four metal skins are painted now; only the vault paints keep the SVG.
+  for (const id of ["paint-amber", "paint-prism"]) assert.equal(vaultSkinned(id), true, id);
   assert.equal(vaultSkinned(visibleLantern(null, null)), false);
-  assert.equal(vaultSkinned(visibleLantern(null, "copper")), true);
   assert.equal(vaultSkinned(visibleLantern("amber", null)), true);
+  assert.equal(vaultSkinned(visibleLantern("amber", "copper")), true);
   for (const tier of TIERS) {
-    for (const o of [{ skin: "copper" }, { skin: "paint-red" }, { svg: true }, { svg: true, skin: "brass" }]) {
+    for (const o of [{ skin: "paint-red" }, { svg: true }, { svg: true, skin: "brass" }, { svg: true, skin: "copper" }]) {
       const html = vaultPinHtml({ tier }, o);
       assert.ok(html.includes(vaultSvg(tier)), `${tier} ${JSON.stringify(o)}: the SVG case`);
       assert.match(html, /class="vk-vault"/);
@@ -298,10 +299,10 @@ test("0.1.160 a worn print-shop skin or vault paint keeps the skinnable SVG vaul
       assert.doesNotMatch(html, /<img|painted-vault-pin|sprites\/vaults/);
     }
     // The SVG keeps its 0.1.107 lockbar and cooling class, unchanged.
-    assert.match(vaultPinHtml({ tier }, { skin: "iron", cooling: true, lockout: true }), /locked-out" title="Locked out after a wrong answer">.*<span class="vk-lockbar"/);
-    assert.match(vaultPinHtml({ tier }, { skin: "iron", cooling: true }), new RegExp(`^<div class="vault-pin tier-${tier} cooling">`));
+    assert.match(vaultPinHtml({ tier }, { skin: "paint-blue", cooling: true, lockout: true }), /locked-out" title="Locked out after a wrong answer">.*<span class="vk-lockbar"/);
+    assert.match(vaultPinHtml({ tier }, { skin: "paint-blue", cooling: true }), new RegExp(`^<div class="vault-pin tier-${tier} cooling">`));
   }
-  // The shop swatches force the SVG; the map passes the worn skin and rebuilds its pins when it changes.
+  // The shop's paint swatches force the SVG; the map passes the worn skin and rebuilds its pins when it changes.
   assert.match(read("../components/keyline/PrintShop.tsx"), /vaultPinHtml\(\{ tier: "amber" \}, \{ svg: true \}\)/);
   const map = read("../components/keyline/GameMap.tsx");
   assert.match(map, /const skin = visibleLantern\(st\.paints\.wornVault, st\.wardrobe\.lantern\)/);
@@ -345,7 +346,8 @@ test("0.1.160 the Hearth pin is the painting, with its four fields in a label un
   assert.doesNotMatch(read("../components/keyline/HearthOwner.tsx"), /vaultSvg/);
   const modal = read("../components/keyline/VaultModal.tsx");
   assert.match(modal, /src="\/sprites\/vaults\/hearth\.webp"/);
-  assert.match(modal, /src=\{`\/sprites\/vaults\/\$\{poi\.tier\}\.webp`\}/);
+  // 0.1.221: the hero reads the painting through vaultSpriteSrc (stock, or the worn metal skin's).
+  assert.match(modal, /src=\{vaultSpriteSrc\(poi\.tier, lantern\)\}/);
   assert.match(modal, /!skinned \?/);
   assert.match(modal, /vaultSvgCentered\(poi\.tier\)/);
 });
@@ -455,14 +457,86 @@ test("0.1.219 weekly trivia 2026-12-04: the changelog line still holds", () => {
   assert.match(v, /\n\/\/ 0\.1\.219: weekly trivia 2026-12-04 — [^\n]*\(k1219a\)\.\n/);
 });
 
-test("0.1.220 version pins: 0.1.220 / k1220a everywhere (lock-out follows linked sign-ins)", () => {
+test("0.1.220 lock-out follows linked sign-ins: the changelog line still holds", () => {
+  // 0.1.221: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.220"/);
-  assert.match(v, /PUBLISH_STAMP = "k1220a"/);
-  assert.match(v, /\n\/\/ 0\.1\.220: vault lock-out follows the walker — [^\n]*\(k1220a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.220: vault lock-out follows the walker — [^\n]*\(k1220a\)\.\n/);
+});
+
+test("0.1.221 version pins: 0.1.221 / k1221a everywhere (painted metal vault skins)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.221"/);
+  assert.match(v, /PUBLISH_STAMP = "k1221a"/);
+  assert.match(v, /\n\/\/ 0\.1\.221: painted metal vault skins — [^\n]*\(k1221a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.220");
+  assert.equal(pkg.version, "0.1.221");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.220");
-  assert.equal(lock.packages[""]!.version, "0.1.220");
+  assert.equal(lock.version, "0.1.221");
+  assert.equal(lock.packages[""]!.version, "0.1.221");
+});
+
+test("0.1.221 the metal skins are painted vaults; vault paints keep the SVG until 0.1.222", () => {
+  assert.deepEqual([...PAINTED_VAULT_SKINS], ["copper", "iron", "verdigris", "nickel"]);
+  for (const id of [null, undefined, "brass", ...PAINTED_VAULT_SKINS]) assert.equal(vaultSkinned(id), false, String(id));
+  for (const c of ["white", "blue", "green", "amber", "red", "violet", "prism"]) assert.equal(vaultSkinned(`paint-${c}`), true, c);
+  assert.equal(vaultSkinned("mystery-skin"), true, "an unknown id keeps the SVG");
+  for (const metal of PAINTED_VAULT_SKINS) assert.equal(vaultSkinned(visibleLantern(null, metal)), false, metal);
+  for (const tier of TIERS) {
+    for (const skin of [null, undefined, "brass"]) assert.equal(vaultSpriteSrc(tier, skin), `/sprites/vaults/${tier}.webp`);
+    assert.equal(vaultSpriteSrc(tier, "paint-red"), `/sprites/vaults/${tier}.webp`);
+    // Stock is unchanged.
+    const stock = vaultPinHtml({ tier });
+    assert.equal(vaultPinHtml({ tier }, { skin: "brass" }), stock);
+    assert.match(stock, new RegExp(`src="/sprites/vaults/${tier}\\.webp"`));
+    for (const skin of PAINTED_VAULT_SKINS) {
+      const src = `/sprites/vaults/${skin}/${tier}.webp`;
+      assert.equal(vaultSpriteSrc(tier, skin), src);
+      const html = vaultPinHtml({ tier }, { skin });
+      assert.equal(html, stock.replace(`/sprites/vaults/${tier}.webp`, src), `${skin} ${tier}: same pin, own painting`);
+      assert.match(html, /class="vault-pin painted-vault-pin /);
+      assert.ok(html.includes(`src="${src}"`), `${skin} ${tier}`);
+      assert.doesNotMatch(html, /<svg|vk-vault|vk-lockbar/);
+      const cooling = vaultPinHtml({ tier }, { skin, cooling: true });
+      assert.match(cooling, /class="[^"]* is-cooling cooling"/);
+      const locked = vaultPinHtml({ tier }, { skin, cooling: true, lockout: true });
+      assert.match(locked, /class="[^"]* is-locked locked-out"/);
+      assert.match(locked, /title="[^"]*Locked out after a wrong answer"/);
+      assert.ok(locked.includes(`src="${src}"`));
+      // svg: true still forces the drawn case.
+      assert.ok(vaultPinHtml({ tier }, { skin, svg: true }).includes(vaultSvg(tier)));
+    }
+    const paint = vaultPinHtml({ tier }, { skin: "paint-red" });
+    assert.ok(paint.includes(vaultSvg(tier)));
+    assert.match(paint, /class="vk-vault"/);
+    assert.doesNotMatch(paint, /<img|sprites\/vaults/);
+  }
+  // The card hero and the print-shop swatch read the same painting; the paint swatches keep the SVG lamp.
+  const modal = read("../components/keyline/VaultModal.tsx");
+  assert.match(modal, /const lantern = useGame\(\(s\) => visibleLantern\(s\.paints\.wornVault, s\.wardrobe\.lantern\)\);\s*const skinned = vaultSkinned\(lantern\);/);
+  assert.match(modal, /src=\{vaultSpriteSrc\(poi\.tier, lantern\)\}[^\n]*data-testid="vault-hero-painted"/);
+  const shop = read("../components/keyline/PrintShop.tsx");
+  assert.match(shop, /vaultSkinned\(skin\) \? \([\s\S]*__html: LAMP[\s\S]*\) : \([\s\S]*<img className="skin-swatch-vault" src=\{vaultSpriteSrc\("amber", skin\)\}/);
+  assert.match(shop, /data-lantern=\{skin\} data-testid=\{`vault-skin-\$\{skin\}`\}/);
+  assert.match(shop, /<LampSwatch skin="brass"/);
+  // Sizing only on the painting: no filter, border, shadow or overlay.
+  const rule = /\.skin-swatch \.skin-swatch-vault\{([^}]*)\}/.exec(read("../../public/prop-art.css"));
+  assert.ok(rule, "swatch painting rule");
+  assert.doesNotMatch(rule[1]!, /filter|border|shadow|background|content/);
+});
+
+test("0.1.221 the 24 metal vault sprites ship as RGBA webp on the stock canvas", () => {
+  let total = 0;
+  for (const skin of PAINTED_VAULT_SKINS) {
+    for (const tier of TIERS) {
+      const rel = `../../public/sprites/vaults/${skin}/${tier}.webp`;
+      const { w, h, bytes } = webp(rel);
+      const stock = webp(`../../public/sprites/vaults/${tier}.webp`);
+      assert.deepEqual([w, h], [276, 288], `${skin}/${tier} canvas`);
+      assert.equal(w / h, stock.w / stock.h, `${skin}/${tier}: stock aspect`);
+      assert.ok(bytes < 60_000, `${skin}/${tier}: ${bytes} B`);
+      total += bytes;
+    }
+  }
+  assert.equal(TIERS.length * PAINTED_VAULT_SKINS.length, 24);
+  assert.ok(total < 400_000, `total ${total} B`);
 });

@@ -50,6 +50,14 @@
   transform:scale(1.55);
   transform-origin:50% 55%
 }
+/* 0.1.221: the stock and metal swatches are the amber painting (sizing only; nothing over it), about the size of
+   the scaled SVG case the vault paints still use. */
+.skin-swatch .skin-swatch-vault{
+  display:block;
+  width:auto;
+  height:62px;
+  margin:12px auto 0
+}
 /* 0.0.99: a softer glow in the shop preview so the metal reads. */
 .skin-swatch .lantern{
   filter:drop-shadow(0 1px 1px #0000008c) drop-shadow(0 0 2px var(--glow))

@@ -1,7 +1,7 @@
 import { useDyesWanted } from "./dyeWanted";
 import { cityShop, SCOUTS } from "@/game/data";
 import { CATALOGUE, owing, payable, priceLine, quotePrice, type Cosmetic, type CosmeticSlot } from "@/game/cosmetics";
-import { vaultPinHtml } from "@/game/pins";
+import { vaultPinHtml, vaultSkinned, vaultSpriteSrc } from "@/game/pins";
 import { useGame } from "@/game/store";
 import { PUBLISH_STAMP } from "@/version";
 import { ItemIcon } from "./ItemIcon";
@@ -12,12 +12,18 @@ import { PAINT_USE } from "@/game/paint";
 
 // 0.0.99: warm amber glass so the metal reads; the wrapper's data-lantern re-cases this lamp exactly like the street ones.
 // 0.1.160: street vaults are painted by default; the shop's swatches stay the code-drawn SVG case the skins recolour.
+// 0.1.221: stock brass and the four metal skins show their amber painting (nothing drawn over it); vault paints keep
+// the SVG case until 0.1.222.
 const LAMP = vaultPinHtml({ tier: "amber" }, { svg: true });
 
 function LampSwatch({ skin, label }: { skin: string; label: string }) {
   return (
     <div className="skin-swatch" data-lantern={skin} data-testid={`vault-skin-${skin}`} title={label} aria-hidden>
-      <div dangerouslySetInnerHTML={{ __html: LAMP }} />
+      {vaultSkinned(skin) ? (
+        <div dangerouslySetInnerHTML={{ __html: LAMP }} />
+      ) : (
+        <img className="skin-swatch-vault" src={vaultSpriteSrc("amber", skin)} width={59} height={62} alt="" draggable={false} />
+      )}
     </div>
   );
 }

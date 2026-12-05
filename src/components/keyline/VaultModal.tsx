@@ -1,4 +1,4 @@
-import { vaultSkinned, vaultSvgCentered } from "@/game/pins";
+import { vaultSkinned, vaultSpriteSrc, vaultSvgCentered } from "@/game/pins";
 import { visibleLantern } from "@/game/paint";
 import { useEffect, useState, type CSSProperties } from "react";
 import { cotdAt, perkFavs, favBonus, CAT_BONUS_CAP, RANDOM_BONUS } from "@/game/carPerks";
@@ -74,8 +74,10 @@ export function VaultModal() {
   const quiz = openVault?.question ?? null;
   const isOpen = Boolean(openVault);
   const scout = useGame((s) => s.scout);
-  // 0.1.160: a worn print-shop skin or vault paint keeps the SVG hero, so the skin shows on the card.
-  const skinned = useGame((s) => vaultSkinned(visibleLantern(s.paints.wornVault, s.wardrobe.lantern)));
+  // 0.1.160: a worn vault paint keeps the SVG hero, so the paint shows on the card. 0.1.221: stock brass and the four
+  // metal skins show their painting.
+  const lantern = useGame((s) => visibleLantern(s.paints.wornVault, s.wardrobe.lantern));
+  const skinned = vaultSkinned(lantern);
   const carNow = useGame((s) => seatedCar(s));
   const owned = useOwnedPoi(openVault?.poiId);
 
@@ -172,10 +174,11 @@ export function VaultModal() {
                 <img className="comet-hero" src="/sprites/comet/open.webp" width={72} height={86} alt="" draggable={false} data-testid="comet-hero-art" />
               ) : !skinned ? (
                 // 0.1.160: the tier's painting, the same sprite as the street pin. Nothing is drawn over it.
-                <img className="vault-hero-art" src={`/sprites/vaults/${poi.tier}.webp`} width={72} height={75} alt="" draggable={false} data-testid="vault-hero-painted" />
+                // 0.1.221: a worn metal skin shows its own painting.
+                <img className="vault-hero-art" src={vaultSpriteSrc(poi.tier, lantern)} width={72} height={75} alt="" draggable={false} data-testid="vault-hero-painted" />
               ) : (
                 // 0.1.112: the vault itself (centered drawing, dial concentric), with its tier quirk. 0.1.160: only for a
-                // walker wearing a print-shop skin or vault paint, so the worn skin shows on the card too.
+                // walker wearing a vault paint (0.1.221: metal skins are painted), so the paint shows on the card too.
                 <span className={`vk-hero vk-q-${poi.tier}`} data-testid="vault-hero-art" dangerouslySetInnerHTML={{ __html: vaultSvgCentered(poi.tier) }} />
               )}
             </div>

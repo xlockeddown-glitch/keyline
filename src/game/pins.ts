@@ -53,24 +53,39 @@ export function vaultSvg(tier: Tier) {
  * the lock-out says so in the title. CSS box, map icon size and the anchor on the shared ground shadow:
  */
 export const VAULT_SPRITE = { w: 48, h: 50, anchor: [24, 45] } as const;
-/** The code-drawn SVG vault's map box (0.1.102), still used when a print-shop skin or vault paint is worn. */
+/** The code-drawn SVG vault's map box (0.1.102), still used when a vault paint is worn (until 0.1.222). */
 export const VAULT_SVG_BOX = { w: 40, h: 44, anchor: [20, 40] } as const;
 
 /**
- * A print-shop metal skin or vault paint recolours the code-drawn case (wardrobe.css --vk-*), so a walker wearing
- * one keeps the SVG vault. Stock brass (null, or the shop's "brass" swatch id) shows the paintings.
- * Pass visibleLantern(wornVault, wardrobe.lantern).
+ * 0.1.221: the four metal print-shop skins are painted too: the brass-and-enamel chest with the trim repainted in
+ * the skin's metal, one webp per skin and tier (public/sprites/vaults/<skin>/<tier>.webp, same canvas and anchor as
+ * the stock sprite).
+ */
+export const PAINTED_VAULT_SKINS = ["copper", "iron", "verdigris", "nickel"] as const;
+export type PaintedVaultSkin = (typeof PAINTED_VAULT_SKINS)[number];
+const isPaintedVaultSkin = (skin: string | null | undefined): skin is PaintedVaultSkin =>
+  (PAINTED_VAULT_SKINS as readonly string[]).includes(skin ?? "");
+
+/** The painted vault for a tier and worn skin: a metal skin's own painting, else (null, "brass") the stock one. */
+export function vaultSpriteSrc(tier: Tier, skin?: string | null): string {
+  return isPaintedVaultSkin(skin) ? `/sprites/vaults/${skin}/${tier}.webp` : `/sprites/vaults/${tier}.webp`;
+}
+
+/**
+ * A vault paint recolours the code-drawn case (wardrobe.css --vk-*), so a walker wearing one keeps the SVG vault
+ * (0.1.221: until 0.1.222 paints them). Stock brass (null, or the shop's "brass" swatch id) and the four metal skins
+ * show the paintings; any other id keeps the SVG. Pass visibleLantern(wornVault, wardrobe.lantern).
  */
 export function vaultSkinned(lantern: string | null | undefined): boolean {
-  return Boolean(lantern) && lantern !== "brass";
+  return Boolean(lantern) && lantern !== "brass" && !isPaintedVaultSkin(lantern);
 }
 
 export type VaultPinOpts = {
   cooling?: boolean;
   lockout?: boolean;
-  /** The worn lantern skin / vault paint id. Any skin but stock brass keeps the skinnable SVG vault. */
+  /** The worn lantern skin / vault paint id. Stock brass and the metals are painted; a vault paint keeps the SVG. */
   skin?: string | null;
-  /** Force the code-drawn SVG vault (the print shop's skin swatches, stock brass included). */
+  /** Force the code-drawn SVG vault. */
   svg?: boolean;
 };
 
@@ -82,7 +97,7 @@ export function vaultPinHtml(poi: Pick<Poi, "tier">, o: VaultPinOpts = {}) {
   }
   const state = o.lockout ? "locked" : o.cooling ? "cooling" : "open";
   const title = `${VK_NUM[poi.tier]} vault${o.lockout ? " · Locked out after a wrong answer" : o.cooling ? " · cooling" : ""}`;
-  return `<div class="vault-pin painted-vault-pin tier-${poi.tier} is-${state}${o.lockout ? " locked-out" : o.cooling ? " cooling" : ""}" title="${title}"><img class="vault-sprite" src="/sprites/vaults/${poi.tier}.webp" width="${VAULT_SPRITE.w}" height="${VAULT_SPRITE.h}" alt="" draggable="false" /></div>`;
+  return `<div class="vault-pin painted-vault-pin tier-${poi.tier} is-${state}${o.lockout ? " locked-out" : o.cooling ? " cooling" : ""}" title="${title}"><img class="vault-sprite" src="${vaultSpriteSrc(poi.tier, o.skin)}" width="${VAULT_SPRITE.w}" height="${VAULT_SPRITE.h}" alt="" draggable="false" /></div>`;
 }
 
 /**

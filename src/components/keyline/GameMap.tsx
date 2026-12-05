@@ -520,7 +520,7 @@ export function GameMap() {
   }
 
   // 0.1.160: wearing or taking off a vault skin / vault paint swaps painted pins for the skinnable SVG vault (and
-  // back) straight away, no reload.
+  // back) straight away, no reload. 0.1.221: also swaps one metal skin's paintings for another's (copper -> iron).
   useEffect(
     () =>
       useGame.subscribe((st, prev) => {
@@ -1808,6 +1808,7 @@ export function GameMap() {
     const city = CITIES[st.cityId];
     const now = Date.now();
     // 0.1.160: a worn print-shop skin or vault paint keeps the skinnable SVG vault; stock brass shows the paintings.
+    // 0.1.221: the four metal skins show their own paintings (vaultSpriteSrc); only vault paints keep the SVG.
     const skin = visibleLantern(st.paints.wornVault, st.wardrobe.lantern);
     const svgVault = vaultSkinned(skin);
     for (const m of vaultMarkers.current.values()) m.remove();
