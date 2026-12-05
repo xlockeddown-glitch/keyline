@@ -1,4 +1,5 @@
-import { vaultSkinned, vaultSpriteSrc, vaultSvgCentered } from "@/game/pins";
+import { useVaultSpriteSrc } from "./useVaultSpriteSrc";
+import type { Tier } from "@/game/types";
 import { visibleLantern } from "@/game/paint";
 import { useEffect, useState, type CSSProperties } from "react";
 import { cotdAt, perkFavs, favBonus, CAT_BONUS_CAP, RANDOM_BONUS } from "@/game/carPerks";
@@ -74,10 +75,9 @@ export function VaultModal() {
   const quiz = openVault?.question ?? null;
   const isOpen = Boolean(openVault);
   const scout = useGame((s) => s.scout);
-  // 0.1.160: a worn vault paint keeps the SVG hero, so the paint shows on the card. 0.1.221: stock brass and the four
-  // metal skins show their painting.
+  // 0.1.221: stock brass and the four metal skins show their painting. 0.1.222: a vault paint shows its painted
+  // sprite once it has loaded (the stock painting until then).
   const lantern = useGame((s) => visibleLantern(s.paints.wornVault, s.wardrobe.lantern));
-  const skinned = vaultSkinned(lantern);
   const carNow = useGame((s) => seatedCar(s));
   const owned = useOwnedPoi(openVault?.poiId);
 
@@ -172,14 +172,10 @@ export function VaultModal() {
               ) : isComet(poi.id) ? (
                 // 0.1.159: the Comet vault's own painting (the approved Gemini mock), nothing drawn over it.
                 <img className="comet-hero" src="/sprites/comet/open.webp" width={72} height={86} alt="" draggable={false} data-testid="comet-hero-art" />
-              ) : !skinned ? (
-                // 0.1.160: the tier's painting, the same sprite as the street pin. Nothing is drawn over it.
-                // 0.1.221: a worn metal skin shows its own painting.
-                <img className="vault-hero-art" src={vaultSpriteSrc(poi.tier, lantern)} width={72} height={75} alt="" draggable={false} data-testid="vault-hero-painted" />
               ) : (
-                // 0.1.112: the vault itself (centered drawing, dial concentric), with its tier quirk. 0.1.160: only for a
-                // walker wearing a vault paint (0.1.221: metal skins are painted), so the paint shows on the card too.
-                <span className={`vk-hero vk-q-${poi.tier}`} data-testid="vault-hero-art" dangerouslySetInnerHTML={{ __html: vaultSvgCentered(poi.tier) }} />
+                // 0.1.160: the tier's painting, the same sprite as the street pin. Nothing is drawn over it.
+                // 0.1.221 / 0.1.222: a worn metal skin or vault paint shows its own painting.
+                <VaultHeroArt tier={poi.tier} skin={lantern} />
               )}
             </div>
             <div className="min-w-0">
@@ -435,4 +431,10 @@ export function VaultModal() {
       </div>
     </div>
   );
+}
+
+/** 0.1.222: the vault card's painting; a vault paint swaps in when its sprite arrives. */
+function VaultHeroArt({ tier, skin }: { tier: Tier; skin: string | null }) {
+  const src = useVaultSpriteSrc(tier, skin);
+  return <img className="vault-hero-art" src={src} width={72} height={75} alt="" draggable={false} data-testid="vault-hero-painted" />;
 }

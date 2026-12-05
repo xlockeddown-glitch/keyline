@@ -46,17 +46,13 @@
   width:64px;
   height:88px
 }
-.skin-swatch .vault-pin{
-  transform:scale(1.55);
-  transform-origin:50% 55%
-}
-/* 0.1.221: the stock and metal swatches are the amber painting (sizing only; nothing over it), about the size of
-   the scaled SVG case the vault paints still use. */
+/* 0.1.221: every vault swatch is the amber painting (0.1.222: the vault paints too). Sizing only, nothing over it;
+   centred in the swatch's grid cell. */
 .skin-swatch .skin-swatch-vault{
   display:block;
   width:auto;
   height:62px;
-  margin:12px auto 0
+  margin:0
 }
 /* 0.0.99: a softer glow in the shop preview so the metal reads. */
 .skin-swatch .lantern{

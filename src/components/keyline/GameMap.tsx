@@ -14,7 +14,8 @@ import { CACHE_GRAB_M, CACHE_SEE_M, cacheSeed } from "@/game/goals";
 import { cacheAnywhere, reachMult } from "@/game/scoutPerks";
 import { MAGNET_PULL_MS, bestReach, hasMagnet, magnetPick } from "@/game/carPerks";
 import { driveAccel, drivePace, perksAt } from "@/game/streakMile";
-import { boardPinHtml, cometPinHtml, counterPinHtml, shopPinHtml, stationPinHtml, vaultPinHtml, hearthPinHtml, hearthGhostVaultHtml, vaultSkinned, HEARTH_BOX, VAULT_SPRITE, VAULT_SVG_BOX } from "@/game/pins";
+import { boardPinHtml, cometPinHtml, counterPinHtml, shopPinHtml, stationPinHtml, vaultPinHtml, hearthPinHtml, hearthGhostVaultHtml, HEARTH_BOX, VAULT_SPRITE } from "@/game/pins";
+import { isVaultPaint, loadVaultPaint, subscribeVaultPaints } from "@/game/vaultPaints";
 import { cometAt, cometId, cometStart, cometVault, cometWindow, cometWindowEnd, isComet } from "@/game/eventVault";
 import { gameNow, setDevClockShift } from "@/game/gameClock";
 import { FACET_COLOR, hearthOf, isHearthId } from "@/game/hearthVaults";
@@ -519,8 +520,8 @@ export function GameMap() {
     });
   }
 
-  // 0.1.160: wearing or taking off a vault skin / vault paint swaps painted pins for the skinnable SVG vault (and
-  // back) straight away, no reload. 0.1.221: also swaps one metal skin's paintings for another's (copper -> iron).
+  // 0.1.160: wearing or taking off a vault skin / vault paint swaps the pins straight away, no reload. 0.1.221: also
+  // swaps one metal skin's paintings for another's (copper -> iron).
   useEffect(
     () =>
       useGame.subscribe((st, prev) => {
@@ -532,6 +533,25 @@ export function GameMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // 0.1.222: a worn vault paint's sprites load on demand; the pins swap from the stock painting as they arrive (six
+  // tiers landing together make one rebuild).
+  useEffect(() => {
+    let wait = 0;
+    const unsub = subscribeVaultPaints(() => {
+      if (wait) return;
+      wait = window.setTimeout(() => {
+        wait = 0;
+        const L = Lref.current;
+        const map = mapRef.current;
+        if (L && map) rebuildPins(L, map);
+      }, 50);
+    });
+    return () => {
+      unsub();
+      window.clearTimeout(wait);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // 0.1.12: buying or stepping up swaps the house marker straight away.
   useEffect(
     () =>
@@ -1807,10 +1827,10 @@ export function GameMap() {
     const st = useGame.getState();
     const city = CITIES[st.cityId];
     const now = Date.now();
-    // 0.1.160: a worn print-shop skin or vault paint keeps the skinnable SVG vault; stock brass shows the paintings.
-    // 0.1.221: the four metal skins show their own paintings (vaultSpriteSrc); only vault paints keep the SVG.
+    // 0.1.221: the four metal skins show their own paintings (vaultSpriteSrc). 0.1.222: so do the vault paints, on
+    // the stock painting until their sprites arrive (the vaultPaints listener rebuilds the pins then).
     const skin = visibleLantern(st.paints.wornVault, st.wardrobe.lantern);
-    const svgVault = vaultSkinned(skin);
+    if (isVaultPaint(skin)) void loadVaultPaint(skin);
     for (const m of vaultMarkers.current.values()) m.remove();
     vaultMarkers.current.clear();
     // 0.1.185 Stray lamp: while its window is open, a signed-in player's stray lamp wears the Comet's painted pin
@@ -1850,9 +1870,8 @@ export function GameMap() {
       // 0.1.162: the painted outfitter (60×56), counter (48×60) and the station / notice signs (44×60) are sized
       // against the 48×58 comet. Each anchor is the painted foot (stoop, stall base, post), so it stands on the
       // shared shadow. The station box is 14 px taller for the "Fare" label under the post.
-      const vbox = svgVault ? VAULT_SVG_BOX : VAULT_SPRITE;
-      const size: [number, number] = shop ? [60, 56] : counter ? [48, 60] : board ? [44, 60] : desk ? [44, 74] : hearth ? [HEARTH_BOX.w, HEARTH_BOX.h] : comet ? [48, 58] : [vbox.w, vbox.h];
-      const anchor: [number, number] = shop ? [26, 52] : counter ? [23, 55] : board ? [22, 58] : desk ? [22, 58] : hearth ? [...HEARTH_BOX.anchor] : comet ? [24, 51] : [...vbox.anchor];
+      const size: [number, number] = shop ? [60, 56] : counter ? [48, 60] : board ? [44, 60] : desk ? [44, 74] : hearth ? [HEARTH_BOX.w, HEARTH_BOX.h] : comet ? [48, 58] : [VAULT_SPRITE.w, VAULT_SPRITE.h];
+      const anchor: [number, number] = shop ? [26, 52] : counter ? [23, 55] : board ? [22, 58] : desk ? [22, 58] : hearth ? [...HEARTH_BOX.anchor] : comet ? [24, 51] : [...VAULT_SPRITE.anchor];
       // 0.1.68: one z band so Leaflet's own latitude order puts nearer (southern) pins in front. 0.1.102: vaults get the ground shadow too.
       const marker = L.marker([poi.lat, poi.lng], {
         icon: L.divIcon({ className: "", html: worldObj(el, anchor[0], anchor[1]), iconSize: size, iconAnchor: anchor }),

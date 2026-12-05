@@ -3,7 +3,7 @@
  * white about 1 in 2, then 5, 10, 20, 40, and violet about 1 in 80.
  * Prism is separate: any colour, about 1 in 10,000, and one can dyes a coat.
  * The vat spends a set number of that colour — a coat for the walker, or paint on the
- * street vaults (the metal only; the glass keeps the tier). Mixed once, then worn or taken off.
+ * street vaults (the bands only; the enamel keeps the tier). Mixed once, then worn or taken off.
  */
 import type { IngredientId, PaintColor, PaintId } from "./ingredients.ts";
 import { paintId } from "./ingredients.ts";

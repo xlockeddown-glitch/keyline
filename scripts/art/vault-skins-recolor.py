@@ -5,7 +5,7 @@
 # Shipped metals are then encoded WebP q85 method 6 alpha_quality 90 to public/sprites/vaults/<skin>/<tier>.webp.
 # Paints (paint-*) are baked too, for 0.1.222.
 import numpy as np, os, sys, colorsys
-from PIL import Image, ImageFilter
+from PIL import Image
 from scipy import ndimage as ndi
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../public/sprites/vaults")
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/vault-skins"
@@ -24,6 +24,12 @@ SK={
  "paint-red":("#200808","#3c0e0c","#a82824","#ffd8cc"),
  "paint-violet":("#0e0818","#1a1028","#6a3498","#f6ecff"),
  "paint-prism":None,
+}
+# 0.1.222: a paint on the vault of its own tier colour lost its trim against the enamel at 4x (red on V, green on
+# III). Those two pairs use a lighter lacquer ramp so the bands still read.
+SAME={
+ ("paint-red","red"):("#3c0e0c","#8a2a24","#d0605a","#ffd8cc"),
+ ("paint-green","green"):("#0e2616","#2f6e44","#6fb07a","#e3f5d8"),
 }
 def load(t):
     return np.array(Image.open(f"{SRC}/{t}.webp").convert("RGBA")).astype(float)/255
@@ -87,12 +93,11 @@ for t in T:
             h=((np.add.outer(np.arange(a.shape[0]),np.arange(a.shape[1]))*360/260.)%360)
             rgb=np.zeros(a.shape[:2]+(3,))
             vv=np.clip(0.22+0.8*np.clip(tt,0,1),0,1); ss=np.clip(0.75-0.45*np.clip(tt-0.7,0,1)/0.3,0.25,0.8)
-            import colorsys
             for yy in range(a.shape[0]):
                 for xx in range(a.shape[1]):
                     if m[yy,xx]>0.01: rgb[yy,xx]=colorsys.hsv_to_rgb(h[yy,xx]/360,ss[yy,xx],vv[yy,xx])
         else:
-            rgb=ramp([hexrgb(x) for x in st],tt)
+            rgb=ramp([hexrgb(x) for x in SAME.get((name,t),st)],tt)
         out=a.copy(); w=m[...,None]
         out[...,:3]=a[...,:3]*(1-w)+rgb*w
         out[a[...,3]<=0.01,:3]=0

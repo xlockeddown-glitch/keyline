@@ -2,8 +2,8 @@
  * 0.0.45 print shop: cosmetic coats and lantern skins, paid for in white and blue matches.
  *
  * Purely visual. A coat repaints the walker's own coat (scripted palette variants of each character's
- * walk / idle / side-idle sheets, public/sprites/coats); a lantern skin re-cases every street vault in
- * another metal (face, side, trim, bar and bolts — the dial glyph, numeral and key slot keep their tier
+ * walk / idle / side-idle sheets, public/sprites/coats); a lantern skin repaints the bands and trim of every
+ * street vault in another metal (0.1.221 paintings; the enamel door, numeral plaque and keyhole keep their tier
  * colour, so a skin never hides which key a vault takes). No perk, no coin, no pace.
  *
  * Prices are matches only, never coin, and are paid in instalments: the print shop keeps what has been
@@ -38,7 +38,7 @@ export const LANTERN_SKINS: Record<LanternSkinId, Cosmetic> = {
     id: "copper",
     slot: "lantern",
     name: "Copper Lamp",
-    blurb: "Warm copper on every street vault. The dial, numeral and slot keep the key's color.",
+    blurb: "Warm copper bands on every street vault. The enamel keeps the key's color.",
     price: { white: 10, blue: 0 },
     swatch: "#c8754e",
   },
@@ -46,7 +46,7 @@ export const LANTERN_SKINS: Record<LanternSkinId, Cosmetic> = {
     id: "iron",
     slot: "lantern",
     name: "Wrought Iron",
-    blurb: "Blackened iron case and bolts. The dial keeps its color.",
+    blurb: "Blackened iron bands and bolts. The enamel keeps its color.",
     price: { white: 12, blue: 6 },
     swatch: "#55585e",
   },
@@ -54,7 +54,7 @@ export const LANTERN_SKINS: Record<LanternSkinId, Cosmetic> = {
     id: "verdigris",
     slot: "lantern",
     name: "Verdigris",
-    blurb: "Soft green patina on the case. The dial keeps its color.",
+    blurb: "Soft green patina on the bands. The enamel keeps its color.",
     price: { white: 8, blue: 12 },
     swatch: "#5f9e88",
   },
@@ -62,7 +62,7 @@ export const LANTERN_SKINS: Record<LanternSkinId, Cosmetic> = {
     id: "nickel",
     slot: "lantern",
     name: "Nickel Plate",
-    blurb: "Bright plated case and bolts. The dial keeps its color.",
+    blurb: "Bright plated bands and bolts. The enamel keeps its color.",
     price: { white: 0, blue: 20 },
     swatch: "#c4c9cf",
   },

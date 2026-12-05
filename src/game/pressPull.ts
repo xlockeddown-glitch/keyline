@@ -1,6 +1,6 @@
 /**
  * 0.1.153 weekly press pull. One recolor a week, the same offer for every player,
- * 25,000 coin, bought once. It is a coat dye or a vault-case paint the vat already mixes.
+ * 25,000 coin, bought once. It is a coat dye or a vault paint the vat already mixes.
  * Missing the week drops that offer. It does not change pay, keys, or trivia.
  *
  * The week starts Monday 00:00 UTC. The offer is the week number walking the existing

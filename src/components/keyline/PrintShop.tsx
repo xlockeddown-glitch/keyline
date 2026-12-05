@@ -1,29 +1,22 @@
 import { useDyesWanted } from "./dyeWanted";
 import { cityShop, SCOUTS } from "@/game/data";
 import { CATALOGUE, owing, payable, priceLine, quotePrice, type Cosmetic, type CosmeticSlot } from "@/game/cosmetics";
-import { vaultPinHtml, vaultSkinned, vaultSpriteSrc } from "@/game/pins";
 import { useGame } from "@/game/store";
 import { PUBLISH_STAMP } from "@/version";
 import { ItemIcon } from "./ItemIcon";
+import { useVaultSpriteSrc } from "./useVaultSpriteSrc";
 import { PaintVat } from "./PaintVat";
 import { PRESS_PULL_PRICE, pressOffer, pullBaseOwned } from "@/game/pressPull";
 import { buyPressPull } from "@/game/pressClient";
 import { PAINT_USE } from "@/game/paint";
 
-// 0.0.99: warm amber glass so the metal reads; the wrapper's data-lantern re-cases this lamp exactly like the street ones.
-// 0.1.160: street vaults are painted by default; the shop's swatches stay the code-drawn SVG case the skins recolour.
-// 0.1.221: stock brass and the four metal skins show their amber painting (nothing drawn over it); vault paints keep
-// the SVG case until 0.1.222.
-const LAMP = vaultPinHtml({ tier: "amber" }, { svg: true });
-
+// 0.1.221: stock brass and the four metal skins show their amber painting (nothing drawn over it). 0.1.222: a vault
+// paint swatch shows its own painted amber vault once it has loaded, the stock painting until then.
 function LampSwatch({ skin, label }: { skin: string; label: string }) {
+  const src = useVaultSpriteSrc("amber", skin);
   return (
     <div className="skin-swatch" data-lantern={skin} data-testid={`vault-skin-${skin}`} title={label} aria-hidden>
-      {vaultSkinned(skin) ? (
-        <div dangerouslySetInnerHTML={{ __html: LAMP }} />
-      ) : (
-        <img className="skin-swatch-vault" src={vaultSpriteSrc("amber", skin)} width={59} height={62} alt="" draggable={false} />
-      )}
+      <img className="skin-swatch-vault" src={src} width={59} height={62} alt="" draggable={false} />
     </div>
   );
 }
@@ -85,13 +78,13 @@ export function PrintShop({ counter }: { counter: boolean }) {
         <p className="kicker mt-2">{title}</p>
         <p className="text-sm text-pretty text-fg-muted">{lede}</p>
         <div className="hq-row" data-item={slot === "coat" ? "stock-coat" : "stock-lantern"}>
-          {slot === "coat" ? <CoatSwatch coat={null} /> : <LampSwatch skin="brass" label="Stock steel and brass" />}
+          {slot === "coat" ? <CoatSwatch coat={null} /> : <LampSwatch skin="brass" label="Stock brass and enamel" />}
           <div className="hq-row-copy">
             <p className="hq-row-title">
-              {slot === "coat" ? `${SCOUTS[scout].name}'s own coat` : "Steel and brass"}
+              {slot === "coat" ? `${SCOUTS[scout].name}'s own coat` : "Brass and enamel"}
               {stockWorn ? <span className="ml-2 kicker">Wearing</span> : null}
             </p>
-            <p className="hq-row-sub">{slot === "coat" ? "The coat every walker starts in." : "Steel case, brass trim. What every vault starts as."}</p>
+            <p className="hq-row-sub">{slot === "coat" ? "The coat every walker starts in." : "Brass bands, enamel door. What every vault starts as."}</p>
             {stockWorn || !counter ? null : (
               <div className="hq-row-actions">
                 <button type="button" className="btn btn-ghost px-3 text-xs" onClick={() => wearCosmetic(slot, null)}>
@@ -187,7 +180,7 @@ export function PrintShop({ counter }: { counter: boolean }) {
         </div>
       ) : null}
       {section("coat", "Coats", "A new coat for your character. It only changes how you look.")}
-      {section("lantern", "Vault skins", "A new metal case for every street vault. The dial, the numeral and the slot keep their color, so you can still tell which key it takes. The drawing on each row is the preview.")}
+      {section("lantern", "Vault skins", "New bands for every street vault. The enamel and the numeral keep their color, so you can still tell which key it takes. The painting on each row is the preview.")}
       <PaintVat counter={counter} />
       {counter ? <NightPress /> : null}
     </div>
@@ -219,7 +212,7 @@ function WeeklyPull() {
             {!base
               ? offer.job === "coat"
                 ? "Own a coat first. The pull dyes one you already have."
-                : "Own a vault skin first. The pull paints a case you already have."
+                : "Own a vault skin first. The pull paints a vault you already have."
               : have
                 ? "Yours for good. It does not change pay."
                 : short
