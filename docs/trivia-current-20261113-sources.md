@@ -2,7 +2,7 @@
 
 Each card's prompt, answer and source page. Wikipedia pages were fetched (parse HTML including infoboxes, plus full extracts) on 13 Nov 2026 (America/Chicago). Trivia Master source-checked every card (the free-model checker lineup could not run) and confirmed the fact in the page text. Window: settled facts 20 October 2026 through 13 November 2026, or properly time-anchored "as of" counts.
 
-- [sports] As of November 2026, how many Grands Prix had Kimi Antonelli won in his title-winning Formula One season? — **Nine** — https://en.wikipedia.org/wiki/Kimi_Antonelli
+- [sports] Before the 29 November 2026 Qatar Grand Prix, how many Grands Prix had Kimi Antonelli won in his title-winning season? — **Nine** — https://en.wikipedia.org/wiki/Kimi_Antonelli
 - [sports] Which driver took pole position at the 2026 Mexico City Grand Prix? — **Lewis Hamilton** — https://en.wikipedia.org/wiki/2026_Mexico_City_Grand_Prix
 - [sports] In what position did Kimi Antonelli finish the 2026 Mexico City Grand Prix to clinch the title? — **Third** — https://en.wikipedia.org/wiki/2026_Mexico_City_Grand_Prix
 - [sports] What was Andreas Almgren's winning time at the 2026 New York City Marathon? — **2:06:01** — https://en.wikipedia.org/wiki/Andreas_Almgren

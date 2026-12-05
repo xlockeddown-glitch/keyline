@@ -46,7 +46,7 @@ export const PLUS_20261113: Partial<Record<PlusCat, TriviaQ[]>> = {
 		// https://en.wikipedia.org/wiki/Rugby_union
 		q("In what year was the first Rugby World Cup held?", ["1983", "1991", "1995", "1987"], "1987", 1),
 		// https://en.wikipedia.org/wiki/Kimi_Antonelli
-		q("As of November 2026, how many Grands Prix had Kimi Antonelli won in his title-winning Formula One season?", ["Six", "Twelve", "Nine", "Fifteen"], "Nine", 1),
+		q("Before the 29 November 2026 Qatar Grand Prix, how many Grands Prix had Kimi Antonelli won in his title-winning season?", ["Six", "Twelve", "Nine", "Fifteen"], "Nine", 1),
 		// https://en.wikipedia.org/wiki/2026_Mexico_City_Grand_Prix
 		q("Which driver took pole position at the 2026 Mexico City Grand Prix?", ["Charles Leclerc", "Max Verstappen", "Kimi Antonelli", "Lewis Hamilton"], "Lewis Hamilton", 1),
 		// https://en.wikipedia.org/wiki/2026_Mexico_City_Grand_Prix

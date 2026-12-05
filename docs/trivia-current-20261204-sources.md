@@ -1,0 +1,80 @@
+# Trivia current-events sources — batch 20261204 (weekly run)
+
+Bank: `src/game/banks/plus_20261204.ts`. Window: settled facts from 4 November 2026 through 4 December 2026 (mostly news since 27 November), each prompt time-anchored. Wikipedia pages fetched 4 Dec 2026 (America/Chicago); in-window hooks were first located on the Wikipedia Current events portal pages for the same dates. Every card was source-checked against the page text (the free-model cross-check cannot run; no keys).
+
+- [arts] In November 2026, which film won Best Feature at the Gotham Film Awards? — **The Invite** — https://en.wikipedia.org/wiki/Gotham_Independent_Film_Awards_2026
+- [arts] At the November 2026 Gotham Film Awards, which South Korean drama won two awards? — **Possible Love** — https://en.wikipedia.org/wiki/Gotham_Independent_Film_Awards_2026
+- [arts] At the 2026 Gotham Film Awards, which award returned after being discontinued in 2021? — **Audience Award** — https://en.wikipedia.org/wiki/Gotham_Independent_Film_Awards_2026
+- [arts] In December 2026, which film did the National Board of Review name Best Film? — **Project Hail Mary** — https://en.wikipedia.org/wiki/National_Board_of_Review_Awards_2026
+- [arts] In December 2026, who won Best Actor from the National Board of Review for Wild Horse Nine? — **John Malkovich** — https://en.wikipedia.org/wiki/National_Board_of_Review_Awards_2026
+- [arts] In December 2026, which Martin McDonagh film won three National Board of Review awards? — **Wild Horse Nine** — https://en.wikipedia.org/wiki/National_Board_of_Review_Awards_2026
+- [books] Which word was named the Oxford Word of the Year for 2026? — **Slopaganda** — https://en.wikipedia.org/wiki/Word_of_the_year
+- [celebrity] Dancing with the Stars season 35 winner Ezra Frech, crowned in late 2026, is a Paralympian in which sport? — **Track and field** — https://en.wikipedia.org/wiki/Dancing_with_the_Stars_%28American_TV_series%29_season_35
+- [celebrity] Focker In-Law, released in November 2026, is the fourth film in which comedy series? — **Meet the Parents** — https://en.wikipedia.org/wiki/Focker_In-Law
+- [celebrity] Which newcomer to the cast of Focker In-Law, released in November 2026, was praised for her performance? — **Ariana Grande** — https://en.wikipedia.org/wiki/Focker_In-Law
+- [celebrity] Who wrote and directed Focker In-Law, released in theaters in November 2026? — **John Hamburg** — https://en.wikipedia.org/wiki/Focker_In-Law
+- [celebrity] Which English actor, star of Zulu and The Italian Job, died on 1 December 2026? — **Michael Caine** — https://en.wikipedia.org/wiki/Michael_Caine
+- [celebrity] Which New York community supplied the 2026 Rockefeller Center Christmas Tree? — **West Edmeston** — https://en.wikipedia.org/wiki/Rockefeller_Center_Christmas_Tree
+- [celebrity] Who directed The Hunger Games: Sunrise on the Reaping, released in US theaters in November 2026? — **Francis Lawrence** — https://en.wikipedia.org/wiki/The_Hunger_Games%3A_Sunrise_on_the_Reaping
+- [games] Which Zelda remake became the fifth remake nominated for The Game Awards' Game of the Year in November 2026? — **Ocarina of Time** — https://en.wikipedia.org/wiki/The_Game_Awards_2026
+- [music] In the November 2026 Grammy nominations, which composer features on Raye's "Click Clack Symphony"? — **Hans Zimmer** — https://en.wikipedia.org/wiki/69th_Annual_Grammy_Awards
+- [music] What new feature did Spotify Wrapped introduce in December 2026 that pairs up similar listeners? — **Audio Twin** — https://en.wikipedia.org/wiki/Spotify_Wrapped
+- [nature] The Wallis Annenberg Wildlife Crossing, officially opened in December 2026, spans which California freeway? — **Ventura Freeway** — https://en.wikipedia.org/wiki/Wallis_Annenberg_Wildlife_Crossing
+- [political] Which party won the party-list popular vote in New Zealand's November 2026 general election? — **Labour Party** — https://en.wikipedia.org/wiki/2026_New_Zealand_general_election
+- [political] Which new party entered New Zealand's Parliament with seven seats at the November 2026 election? — **Opportunity Party** — https://en.wikipedia.org/wiki/2026_New_Zealand_general_election
+- [political] Which New Zealand finance minister lost her seat in Parliament at the November 2026 election? — **Nicola Willis** — https://en.wikipedia.org/wiki/2026_New_Zealand_general_election
+- [political] Which party won the most seats in Spain's November 2026 general election? — **PP** — https://en.wikipedia.org/wiki/2026_Spanish_general_election
+- [political] Which prime minister called the snap election held in Spain in November 2026? — **Pedro Sánchez** — https://en.wikipedia.org/wiki/2026_Spanish_general_election
+- [political] Which party placed third with 52 seats in Spain's November 2026 general election? — **Vox** — https://en.wikipedia.org/wiki/2026_Spanish_general_election
+- [political] Who led the Broad Front (FA) alliance in Spain's November 2026 general election? — **Ada Colau** — https://en.wikipedia.org/wiki/2026_Spanish_general_election
+- [political] Which party said it would abstain in the November 2026 vote re-electing Sweden's Ulf Kristersson? — **Sweden Democrats** — https://en.wikipedia.org/wiki/2026_Swedish_general_election
+- [political] In November 2026, Swiss voters approved an initiative restricting which noisy products? — **Fireworks** — https://en.wikipedia.org/wiki/2026_Swiss_referendums
+- [political] In November 2026, Swiss voters agreed to ease export restrictions on what kind of goods? — **War material** — https://en.wikipedia.org/wiki/2026_Swiss_referendums
+- [political] Which party gained five mayor and magistrate seats in Taiwan's November 2026 local elections? — **Democratic Progressive Party** — https://en.wikipedia.org/wiki/2026_Taiwanese_local_elections
+- [political] Which political grouping won the November 2026 Victorian state election in Australia? — **The Coalition** — https://en.wikipedia.org/wiki/2026_Victorian_state_election
+- [political] Which outgoing Victorian premier lost his own seat at the November 2026 state election? — **Ben Carroll** — https://en.wikipedia.org/wiki/2026_Victorian_state_election
+- [political] Which former Philippine president's trial opened at the International Criminal Court in November 2026? — **Rodrigo Duterte** — https://en.wikipedia.org/wiki/International_Criminal_Court_investigation_in_the_Philippines
+- [political] Rodrigo Duterte's ICC trial, opened in November 2026, covers three counts of what category of crime? — **Crimes against humanity** — https://en.wikipedia.org/wiki/International_Criminal_Court_investigation_in_the_Philippines
+- [political] Who took office as Premier of Victoria in November 2026? — **Jess Wilson** — https://en.wikipedia.org/wiki/Jess_Wilson
+- [political] In December 2026, Kim Jong Un made a state visit to which country? — **China** — https://en.wikipedia.org/wiki/Kim_Jong_Un
+- [political] Kim Jong Un's December 2026 China trip was the first North Korean state visit there since what year? — **1982** — https://en.wikipedia.org/wiki/Kim_Jong_Un
+- [political] In December 2026, how long a prison term did South Korea's Supreme Court uphold for Kim Keon Hee? — **Five years** — https://en.wikipedia.org/wiki/Kim_Keon_Hee
+- [political] In November 2026, a Paris appeals court upheld Nicolas Sarkozy's conviction over funding from which country? — **Libya** — https://en.wikipedia.org/wiki/Nicolas_Sarkozy
+- [political] After losing his appeal in November 2026, Nicolas Sarkozy pursued a final appeal to which court? — **Court of Cassation** — https://en.wikipedia.org/wiki/Nicolas_Sarkozy
+- [political] Which bank acquired United Fidelity Bank's assets and deposits after its November 2026 failure? — **First Citizens Bank** — https://en.wikipedia.org/wiki/United_Fidelity_Bank
+- [political] In which Indiana city was United Fidelity Bank, which failed in November 2026, headquartered? — **Evansville** — https://en.wikipedia.org/wiki/United_Fidelity_Bank
+- [science] Which U.S. agency issued a nationwide ground stop on flights in November 2026? — **Federal Aviation Administration** — https://en.wikipedia.org/wiki/2026_FAA_nationwide_ground_stop
+- [science] Roughly how long did the FAA's nationwide ground stop of November 2026 last? — **About 4.5 hours** — https://en.wikipedia.org/wiki/2026_FAA_nationwide_ground_stop
+- [science] What kind of newly installed device was blamed for the FAA's nationwide ground stop in November 2026? — **A router** — https://en.wikipedia.org/wiki/2026_FAA_nationwide_ground_stop
+- [sports] Which club won the 2026 Copa Libertadores final in November 2026? — **Palmeiras** — https://en.wikipedia.org/wiki/2026_Copa_Libertadores_final
+- [sports] Which city hosted the 2026 Copa Libertadores final in November 2026? — **Montevideo** — https://en.wikipedia.org/wiki/2026_Copa_Libertadores_final
+- [sports] After their November 2026 final win, how many Copa Libertadores titles did Palmeiras have? — **Four** — https://en.wikipedia.org/wiki/2026_Copa_Libertadores_final
+- [sports] Who won the 2026 Grand Slam of Darts in Wolverhampton in November 2026? — **Gerwyn Price** — https://en.wikipedia.org/wiki/2026_Grand_Slam_of_Darts
+- [sports] Who knocked defending champion Luke Littler out of the Grand Slam of Darts in November 2026? — **Jermaine Wattimena** — https://en.wikipedia.org/wiki/2026_Grand_Slam_of_Darts
+- [sports] Which driver won the 2026 Macau Grand Prix in November 2026? — **Kean Nakamura-Berta** — https://en.wikipedia.org/wiki/2026_Macau_Grand_Prix
+- [sports] What category of cars contested the headline race of the Macau Grand Prix held in November 2026? — **Formula Regional** — https://en.wikipedia.org/wiki/2026_Macau_Grand_Prix
+- [sports] In December 2026, which sports league's owners voted unanimously to lock out their players? — **Major League Baseball** — https://en.wikipedia.org/wiki/2026_Major_League_Baseball_lockout
+- [sports] What owners' proposal was the main issue in the MLB lockout that began in December 2026? — **Salary cap** — https://en.wikipedia.org/wiki/2026_Major_League_Baseball_lockout
+- [sports] At which 2026 Grand Prix did Marc Márquez clinch the MotoGP riders' title? — **Portuguese Grand Prix** — https://en.wikipedia.org/wiki/2026_MotoGP_World_Championship
+- [sports] Which manufacturer won its first MotoGP constructors' title in the 2026 season, which ended in November? — **Aprilia** — https://en.wikipedia.org/wiki/2026_MotoGP_World_Championship
+- [sports] Who won the women's singles title at the 2026 NHK Trophy in November 2026? — **Shin Ji-a** — https://en.wikipedia.org/wiki/2026_NHK_Trophy
+- [sports] Which city hosted the 2026 NHK Trophy figure skating event in November 2026? — **Tokyo** — https://en.wikipedia.org/wiki/2026_NHK_Trophy
+- [sports] Which country won rugby union's inaugural Nations Championship in November 2026? — **France** — https://en.wikipedia.org/wiki/2026_Nations_Championship
+- [sports] In which city was the final of rugby's 2026 Nations Championship played in November 2026? — **London** — https://en.wikipedia.org/wiki/2026_Nations_Championship
+- [sports] Who won darts' Players Championship Finals in Minehead in November 2026? — **Martin Schindler** — https://en.wikipedia.org/wiki/2026_Players_Championship_Finals
+- [sports] Which reigning champion failed to qualify for darts' Players Championship Finals in November 2026? — **Luke Littler** — https://en.wikipedia.org/wiki/2026_Players_Championship_Finals
+- [sports] In November 2026, Martin Schindler became the first player from which country to win a major PDC title? — **Germany** — https://en.wikipedia.org/wiki/2026_Players_Championship_Finals
+- [sports] Which driver started from pole position at the 2026 Qatar Grand Prix in November 2026? — **George Russell** — https://en.wikipedia.org/wiki/2026_Qatar_Grand_Prix
+- [sports] Which team secured second in the Constructors' Championship at the 2026 Qatar Grand Prix? — **Ferrari** — https://en.wikipedia.org/wiki/2026_Qatar_Grand_Prix
+- [sports] Who was named men's World Athlete of the Year at the 2026 World Athletics Awards? — **Alison dos Santos** — https://en.wikipedia.org/wiki/Alison_dos_Santos
+- [sports] Men's 2026 World Athlete of the Year Alison dos Santos broke the world record in which event that season? — **400 m hurdles** — https://en.wikipedia.org/wiki/Alison_dos_Santos
+- [sports] At the 2026 NHK Trophy in November 2026, whose world record did Ilia Malinin break? — **Nathan Chen** — https://en.wikipedia.org/wiki/Ilia_Malinin
+- [sports] In November 2026, Ilia Malinin set a world record in which segment at the NHK Trophy? — **Short program** — https://en.wikipedia.org/wiki/Ilia_Malinin
+- [sports] Which relative of Ilia Malinin, the November 2026 NHK Trophy winner, had won that event before? — **His mother** — https://en.wikipedia.org/wiki/Ilia_Malinin
+- [sports] In November 2026, which MotoGP rider announced his retirement five days after clinching the title? — **Marc Márquez** — https://en.wikipedia.org/wiki/Marc_M%C3%A1rquez https://en.wikipedia.org/wiki/2026_MotoGP_World_Championship
+- [sports] With his 2026 MotoGP title, Marc Márquez matched whose record of eight premier-class crowns? — **Giacomo Agostini** — https://en.wikipedia.org/wiki/Marc_M%C3%A1rquez
+- [sports] In 2026, Marc Márquez became the first reigning premier-class champion to retire since whom? — **John Surtees** — https://en.wikipedia.org/wiki/Marc_M%C3%A1rquez
+- [sports] Who was named women's World Athlete of the Year at the 2026 World Athletics Awards? — **Masai Russell** — https://en.wikipedia.org/wiki/Masai_Russell
+- [sports] Women's 2026 World Athlete of the Year Masai Russell set a world record that season in which event? — **100 m hurdles** — https://en.wikipedia.org/wiki/Masai_Russell
+- [sports] Who won the inaugural Moment of the Year award at the 2026 World Athletics Awards? — **Sabastian Sawe** — https://en.wikipedia.org/wiki/World_Athletics_Awards
+- [sports] Sabastian Sawe's 2026 World Athletics Moment of the Year award honored a sub-two-hour run in what event? — **Marathon** — https://en.wikipedia.org/wiki/World_Athletics_Awards

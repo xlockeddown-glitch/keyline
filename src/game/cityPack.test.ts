@@ -1333,7 +1333,7 @@ test("0.1.217: Tucson is the Gemini-painted pin with the grafted Arizona Stadium
 
 test("0.1.218: Temple is the Gemini-painted pin with the grafted Wildcat and Crusader stadiums", () => {
   const v = readFileSync(new URL("src/version.ts", root), "utf8");
-  assert.match(v, /\n\/\/ 0\.1\.218: Gemini-painted Temple overlay — [^\n]*\(k1218a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.218: Gemini-painted Temple overlay — [^\n]*\(k1218a\)\.\n/);
   assert.equal(manifest.cities.temple!.overlay!.sha256, TEMPLE_OVERLAY_SHA);
   assert.equal(manifest.cities.temple!.overlay!.bytes, TEMPLE_OVERLAY_BYTES);
   assert.equal(manifest.cities.temple!.overlay!.w, 2638);

@@ -51,14 +51,14 @@ export const CUR_FOOD_20261021: TriviaQ[] = [
 ];
 
 export const CUR_ARTS_20261021: TriviaQ[] = [
-  q("The Turner Prize 2026 exhibition (Sept 2026–Mar 2027) is being held in…", ["Hull", "Middlesbrough", "Eastbourne", "Liverpool"], "Middlesbrough", 2),
+  q("The Turner Prize 2026 exhibition (Sept 2026–Mar 2027) was staged in…", ["Hull", "Middlesbrough", "Eastbourne", "Liverpool"], "Middlesbrough", 2),
   q("Which artist on the Turner Prize 2026 shortlist was born in France?", ["Simeon Barclay", "Marguerite Humeau", "Kira Freije", "Tanoa Sasraku"], "Marguerite Humeau", 3),
   q("In Sept 2026, sound artist Christine Sun Kim was named a…", ["Turner Prize winner", "MacArthur Fellow", "Pulitzer winner", "Venice Golden Lion winner"], "MacArthur Fellow", 2),
   q("A 2026 MacArthur 'genius grant' is worth how much over five years?", ["$500,000", "$625,000", "$800,000", "$1 million"], "$800,000", 2),
   q("In Sept 2026, Shakespeare's Globe opened a public library holding a 1632…", ["first folio", "second folio", "quarto Hamlet", "Stationers' Register"], "second folio", 2),
   q("The Zaha Hadid Foundation's reopened London HQ (late 2026) is a former…", ["Victorian power station", "Victorian schoolhouse", "Georgian church hall", "railway arch workshop"], "Victorian schoolhouse", 2),
   q("The 2026 Emmy for drama writing went to Vince Gilligan for…", ["Better Call Saul", "Pluribus", "Slow Horses", "The Pitt"], "Pluribus", 1),
-  q("The Turner Prize 2026 winner is due to be named on…", ["10 Nov 2026", "10 Dec 2026", "1 Jan 2027", "29 Mar 2027"], "10 Dec 2026", 2),
+  q("The Turner Prize 2026 winner announcement was scheduled for…", ["10 Nov 2026", "10 Dec 2026", "1 Jan 2027", "29 Mar 2027"], "10 Dec 2026", 2),
   q("How many artists are on the Turner Prize 2026 shortlist?", ["three", "four", "five", "six"], "four", 1),
   q("The Zaha Hadid Foundation's London HQ (reopening late 2026) is in which district?", ["Clerkenwell", "Shoreditch", "Bloomsbury", "Southwark"], "Clerkenwell", 3),
 ];
@@ -114,7 +114,7 @@ export const CUR_GAMES_20261021: TriviaQ[] = [
   q("Gamescom Opening Night Live 2026 was held in which month?", ["June", "August", "September", "October"], "August", 2),
   q("The new Fire Emblem shown in Nintendo's Sept 2026 Direct is Fire Emblem…", ["Fortune's Weave", "Three Hopes II", "Engage II", "Crimson Crest"], "Fortune's Weave", 2),
   q("Which Witcher game was announced for Switch 2 in Nintendo's Sept 2026 Direct?", ["The Witcher 3 Remastered", "The Witcher 4", "The Witcher 2 Remastered", "Gwent Legends"], "The Witcher 3 Remastered", 2),
-  q("Kirby and the World Beyond (shown Sept 2026) is due in…", ["holiday 2026", "spring 2027", "fall 2027", "2028"], "spring 2027", 3),
+  q("Kirby and the World Beyond (shown Sept 2026) was announced for release in…", ["holiday 2026", "spring 2027", "fall 2027", "2028"], "spring 2027", 3),
 ];
 
 export const CUR_CELEBRITY_20261021: TriviaQ[] = [
