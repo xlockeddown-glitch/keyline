@@ -525,16 +525,22 @@ test("0.1.226 cleanup: the changelog line still holds", () => {
   assert.match(v, /\n\/\/ 0\.1\.226: cleanup — [^\n]*\(k1226a\)\.\n/);
 });
 
-test("0.1.227 version pins: 0.1.227 / k1227a everywhere (background pause + one HUD clock)", () => {
+test("0.1.227 background pause + one HUD clock: the changelog line still holds", () => {
+  // 0.1.230: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.227"/);
-  assert.match(v, /PUBLISH_STAMP = "k1227a"/);
-  assert.match(v, /\n\/\/ 0\.1\.227: background pause \+ one HUD clock — [^\n]*\(k1227a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.227: background pause \+ one HUD clock — [^\n]*\(k1227a\)\.\n/);
+});
+
+test("0.1.230 version pins: 0.1.230 / k1230a everywhere (phone HUD polish)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.230"/);
+  assert.match(v, /PUBLISH_STAMP = "k1230a"/);
+  assert.match(v, /\n\/\/ 0\.1\.230: phone HUD polish — [^\n]*\(k1230a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.227");
+  assert.equal(pkg.version, "0.1.230");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.227");
-  assert.equal(lock.packages[""]!.version, "0.1.227");
+  assert.equal(lock.version, "0.1.230");
+  assert.equal(lock.packages[""]!.version, "0.1.230");
 });
 
 const PAINTS = ["paint-white", "paint-blue", "paint-green", "paint-amber", "paint-red", "paint-violet", "paint-prism"] as const;

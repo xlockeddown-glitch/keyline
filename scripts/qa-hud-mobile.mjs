@@ -162,12 +162,23 @@ const measure = (page) =>
       height: innerHeight,
       status: r(document.querySelector('[data-testid="hud-status"]')),
       row: r(document.querySelector(".hud-kits")),
-      kits: [...document.querySelectorAll(".hud-kits .hud-plate.is-kit")].filter((e) => getComputedStyle(e).display !== "none").map(r), // 0.1.6: a kit hidden on purpose (sky toggle under 380 px) is not squeezed
+      kits: [...document.querySelectorAll(".hud-kits .hud-plate.is-kit")].filter((e) => getComputedStyle(e).display !== "none").map(r), // a kit hidden on purpose is not squeezed (0.1.230: none is; sky shows at 360 again)
       zoom: r(document.querySelector(".leaflet-control-zoom")),
       sight: r(document.querySelector('[data-testid="hud-sight"]')),
       sightName: r(document.querySelector('[data-testid="hud-sight"] .sight-name')),
       sightText: document.querySelector('[data-testid="hud-sight"]')?.textContent ?? "",
       act: r(document.querySelector(".hud-dock .act-btn")),
+      // 0.1.230: the kicker must read in full (no ellipsis, nothing clipped) and the map credit sits off the card.
+      kicker: (() => {
+        const k = document.querySelector('[data-testid="hud-sight"] .kicker');
+        if (!k) return null;
+        const cs = getComputedStyle(k);
+        return { text: k.textContent ?? "", clipped: k.scrollHeight > k.clientHeight + 1 || k.scrollWidth > k.clientWidth + 1 || cs.textOverflow === "ellipsis" };
+      })(),
+      credit: (() => {
+        const c = document.querySelector('[data-testid="map-credit"]');
+        return c && getComputedStyle(c).display !== "none" ? r(c) : null;
+      })(),
       overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     };
   });
@@ -187,7 +198,8 @@ try {
     // The lamp card check (0.0.48) covers portrait phones 360–430 px; phone landscape keeps the 0.0.47 checks only.
     if (w > 480) delete m.sight;
     else if (!/At the lamp/.test(m.sightText)) problems.push(`${w}x${h}: lamp card is not showing a lamp in reach ("${m.sightText.trim().slice(0, 40)}")`);
-    problems.push(...hudLayoutProblems(m));
+    // 0.1.230: portrait phones show all six top buttons at 44 px (the 4 px gap at 379 px and under keeps them off the zoom).
+    problems.push(...hudLayoutProblems(m, w < 640 ? { minKit: 44, kitCount: 6 } : {}));
     if (shotPrefix) await page.screenshot({ path: `${shotPrefix}${w}x${h}.png` });
   }
   const inv = await inventorySweep(page);

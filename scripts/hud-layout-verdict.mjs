@@ -21,7 +21,9 @@ const overlaps = (a, b) => a.left < right(b) && right(a) > b.left && a.top < bot
  *   row: the button row's own box (.hud-kits); falls back to the topmost button.
  *   sight / sightName / act (0.0.48): the bottom lamp card, its lamp-name line and the E button. Checked when measured
  *   (undefined = not measured); null means the card was expected and is missing.
- * @param {{ desktop?: boolean }} [opts] desktop: the plate and button row share one line (the pre-0.0.47 layout).
+ *   kicker / credit (0.1.230): the card's kicker ({ text, clipped }) and the map credit's box above the card (phones).
+ * @param {{ desktop?: boolean, minKit?: number, kitCount?: number }} [opts] desktop: the plate and button row share one
+ *   line (the pre-0.0.47 layout). minKit / kitCount (0.1.230): phone tap targets (44 px) and all six buttons showing.
  * @returns {string[]} problems (empty = pass)
  */
 export function hudLayoutProblems(m, opts = {}) {
@@ -37,6 +39,10 @@ export function hudLayoutProblems(m, opts = {}) {
     if (k.width < 36) out.push(`${tag}: top button ${i + 1} squeezed to ${Math.round(k.width)} px`);
     if (m.zoom && overlaps(k, m.zoom)) out.push(`${tag}: top button ${i + 1} covers the map zoom`);
   });
+  if (opts.minKit) m.kits.forEach((k, i) => {
+    if (k.width < opts.minKit - 0.5 || k.height < opts.minKit - 0.5) out.push(`${tag}: top button ${i + 1} is ${Math.round(k.width)}x${Math.round(k.height)} (< ${opts.minKit} px)`);
+  });
+  if (opts.kitCount != null && m.kits.length !== opts.kitCount) out.push(`${tag}: ${m.kits.length} top buttons showing (want ${opts.kitCount})`);
   if (m.zoom && overlaps(m.status, m.zoom)) out.push(`${tag}: status plate covers the map zoom`);
   out.push(...sightProblems(m));
   const rowTop = m.row ? m.row.top : Math.min(...m.kits.map((k) => k.top));
@@ -68,6 +74,12 @@ export function sightProblems(m) {
   else if (m.act) {
     if (m.act.left < -0.5 || right(m.act) > m.width + 0.5 || bottom(m.act) > m.height + 0.5) out.push(`${tag}: E button is off screen`);
     if (overlaps(m.act, s)) out.push(`${tag}: E button covers the lamp card`);
+  }
+  // 0.1.230: the kicker ('Amber · Landmark') was cut to 'AMBE / R ·…'; and the map credit sat on the card under E.
+  if (m.kicker && (m.kicker.clipped || /…/.test(m.kicker.text))) out.push(`${tag}: lamp kicker is cut off ("${m.kicker.text}")`);
+  if (m.credit) {
+    if (overlaps(m.credit, s)) out.push(`${tag}: map credit covers the lamp card`);
+    if (m.act && overlaps(m.credit, m.act)) out.push(`${tag}: map credit covers the E button`);
   }
   return out;
 }

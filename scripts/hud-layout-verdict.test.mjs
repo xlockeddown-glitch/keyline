@@ -74,3 +74,21 @@ test("0.1.83 desktop: compact card and one cluster; the old wide plate and loose
   assert.ok(p.some((s) => s.includes("outside the cluster")), p.join("\n"));
   assert.ok(p.some((s) => s.includes("one line")), p.join("\n"));
 });
+
+test("0.1.230 phone: six 44 px buttons, an uncut kicker and the credit off the card", () => {
+  const zoom = { left: 10, top: 10, width: 46.4, height: 134.4 };
+  const sight = { left: 172, top: 688, width: 120, height: 144 };
+  const act = { left: 296, top: 780, width: 52, height: 52 };
+  const ok = { width: 360, height: 844, status: { left: 60, top: 64, width: 288, height: 138 }, kits: kitsRow(64, 12, 6, 44, 4), zoom, overflowX: false,
+    sight, act, kicker: { text: "Amber · Landmark", clipped: false }, credit: { left: 196, top: 658, width: 152, height: 26 } };
+  assert.deepEqual(hudLayoutProblems(ok, { minKit: 44, kitCount: 6 }), []);
+  // k1227a at 360: five 40 px buttons (sky hidden), the kicker cut, the credit flush bottom-right under the card.
+  const old = { ...ok, kits: kitsRow(124, 12, 5, 40, 6), kicker: { text: "Amber · Landmark", clipped: true }, credit: { left: 158.5, top: 830, width: 201.5, height: 14 }, sight: { ...sight, height: 144 + 4 } };
+  const p = hudLayoutProblems(old, { minKit: 44, kitCount: 6 });
+  assert.ok(p.some((s) => s.includes("(< 44 px)")), p.join("\n"));
+  assert.ok(p.some((s) => s.includes("5 top buttons")), p.join("\n"));
+  assert.ok(p.some((s) => s.includes("kicker is cut off")), p.join("\n"));
+  assert.ok(p.some((s) => s.includes("credit covers the lamp card")), p.join("\n"));
+  // 6 px gap at 360 would push the first 44 px button onto the zoom.
+  assert.ok(hudLayoutProblems({ ...ok, kits: kitsRow(54, 12, 6, 44, 6) }).some((s) => s.includes("covers the map zoom")));
+});

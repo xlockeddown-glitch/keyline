@@ -125,7 +125,7 @@ test("patron lamp: price, one charge, short pocket, replay, other bulb, and the 
 test("patron tint is local, static, and does not touch the market multiplier", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   const start = css.indexOf("0.1.138 patron lamp");
-  const block = css.slice(start, css.indexOf("/* 0.1.6", start));
+  const block = css.slice(start, css.indexOf("/* 0.1.8", start));
   assert.match(block, /data-patron="brass"/);
   assert.match(block, /data-patron="copper"/);
   assert.match(block, /data-patron="night"/);

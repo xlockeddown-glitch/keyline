@@ -68,6 +68,14 @@ h3 {
   height:36px!important;
   line-height:36px!important
 }
+/* 0.1.230: phone zoom matches the 44 px kit targets; sm and up stay 36 px (the mock is phone-only). */
+@media (width<640px){
+  .leaflet-control-zoom a{
+    width:44px!important;
+    height:44px!important;
+    line-height:44px!important
+  }
+}
 .leaflet-control-attribution{
   background:#0b0c0ecc!important
 }
@@ -79,6 +87,56 @@ h3 {
 .leaflet-control-attribution{
   color:var(--color-fg-subtle)!important;
   font-size:10px!important
+}
+/* 0.1.230: on phones the map credit sits in the HUD dock just above the lamp card (Hud.tsx .map-credit), right-aligned
+   to the E button, instead of flush bottom-right under the card and E; Leaflet's own control hides while it shows.
+   Two lines under 380 px so it stays off the key belt. sm and up keep Leaflet's control. */
+.hud-lamp,
+.hud-lamp-row{
+  display:contents
+}
+.map-credit{
+  display:none
+}
+@media (width<640px){
+  .hud-lamp{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:4px;
+    flex:auto;
+    min-width:0
+  }
+  .hud-lamp-row{
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-end;
+    width:100%
+  }
+  .hud-lamp > .hud-lamp-row{
+    gap:12px
+  }
+  .map-credit{
+    display:block;
+    margin:0;
+    white-space:nowrap
+  }
+  .map-credit a{
+    color:#0078a8
+  }
+  html:has(.map-credit) .leaflet-container .leaflet-control-attribution{
+    display:none
+  }
+}
+@media (width<=480px){
+  .hud-lamp > .hud-lamp-row{
+    gap:8px
+  }
+}
+@media (width<=379px){
+  .map-credit .map-credit-osm{
+    display:block
+  }
 }
 .leaflet-bar{
   border:1px solid var(--color-border)!important;
@@ -582,8 +640,9 @@ h3 {
   gap:8px;
   padding:8px 12px
 }
-/* 0.0.47 phone HUD: the top button row shrinks to 40 px squares so all six fit beside the map zoom at 360 px;
-   the status plate (Hud.tsx .hud-status) stacks under it at full width. sm and up unchanged. */
+/* 0.0.47 phone HUD: the top button row is icon-only squares so all six fit beside the map zoom at 360 px;
+   the status plate (Hud.tsx .hud-status) stacks under it at full width. sm and up unchanged.
+   0.1.230: 44 px squares (was 40) beside the 44 px zoom; the gap tightens to 4 px at 379 px and under so six still clear it. */
 @media (width<640px){
   .hud-kits{
     gap:6px
@@ -592,14 +651,20 @@ h3 {
     gap:6px
   }
   .hud-kits .hud-plate.is-kit{
-    width:40px;
-    height:40px;
+    width:44px;
+    height:44px;
     padding:0;
     gap:0;
     justify-content:center
   }
   .hud-status{
     padding:8px 12px
+  }
+}
+@media (width<=379px){
+  .hud-kits,
+  .hud-kits > div{
+    gap:4px
   }
 }
 /* 0.1.83 desktop HUD (lg+ only): a compact status card and one grouped button cluster, icon-only with hover
@@ -921,21 +986,23 @@ h3 {
     min-width:1.75rem;
     padding:2px 2px
   }
-  /* 0.0.52: at 360 px the kicker ('White · Park') was cut to 'WHITE · …'; it wraps to two lines instead. */
+  /* 0.0.52: at 360 px the kicker ('White · Park') was cut to 'WHITE · …'; it wraps to two lines instead.
+     0.1.230: the pips float top-right so line 1 sits beside them and line 2 takes the card's full width
+     ('AMBER ·' / 'LANDMARK'); never clamped or ellipsized (a night-market lamp takes a third line). */
+  .sight .sight-head{
+    display:block
+  }
   .sight .kicker{
+    display:block;
     white-space:normal;
     overflow-wrap:break-word;
     text-overflow:clip;
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    line-clamp:2;
-    -webkit-box-orient:vertical;
     letter-spacing:.1em;
     line-height:1.25
   }
   .sight .range-pips{
-    align-self:flex-start;
-    margin-top:3px
+    float:right;
+    margin:3px 0 0 6px
   }
   .sight .sight-name{
     white-space:normal;
@@ -949,6 +1016,12 @@ h3 {
   .act-btn{
     width:3.25rem;
     height:3.25rem
+  }
+}
+@media (width<=379px){
+  /* 0.1.230: at 360 the kicker column beside the pips is ~44 px; line 1 drops its tracking so 'AMBER ·' stays together. */
+  .sight .kicker::first-line{
+    letter-spacing:0
   }
 }
 .loot-coins{
@@ -3299,8 +3372,6 @@ h3 {
 .patron-btn { min-height: 44px; padding: 0 12px; font-size: 0.8125rem; }
 .patron-btn.is-on { border-color: var(--color-accent); color: var(--color-fg); }
 .patron-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 999px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 1px #1a1410; vertical-align: -1px; }
-/* 0.1.6: on the narrowest phones the sky button would push the toolbar over the zoom; the HUD weather line toggles it there. */
-@media (max-width: 379px) { .hud-plate.is-kit[data-testid="sky-toggle"] { display: none; } }
 
 /* 0.1.8 car dealerships: the lot sign on the map, the Showroom cards, and your own car on the road (top-down art). */
 .dealer-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: auto; cursor: pointer; }

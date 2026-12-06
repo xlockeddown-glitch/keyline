@@ -359,6 +359,27 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
             <TouchPad onVector={onVector} />
           </div>
 
+          {/* 0.1.230: phones (<640px) stack the map credit just above the lamp card and E (styles.css .map-credit),
+              off the card; elsewhere these wrappers are display: contents and Leaflet's own credit stays. */}
+          <div className="hud-lamp">
+          <p className="map-credit leaflet-control-attribution pointer-events-auto" data-testid="map-credit">
+            <a href="https://leafletjs.com" title="A JavaScript library for interactive maps" target="_blank" rel="noopener">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" className="leaflet-attribution-flag">
+                <path fill="#4C7BE1" d="M0 0h12v4H0z" />
+                <path fill="#FFD500" d="M0 4h12v3H0z" />
+                <path fill="#E0BC00" d="M0 7h12v1H0z" />
+              </svg>{" "}
+              Leaflet
+            </a>{" "}
+            <span aria-hidden="true">|</span>{" "}
+            <span className="map-credit-osm">
+              &copy;{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+                OpenStreetMap contributors
+              </a>
+            </span>
+          </p>
+          <div className="hud-lamp-row">
           <button
             type="button"
             className={`sight pointer-events-auto ${armed ? "is-armed" : ""} ${inReach && !haveKey && !recasting && !service ? "is-need" : ""}`}
@@ -368,8 +389,13 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
           >
             {nearest ? (
               <>
-                <div className="flex min-w-0 items-center justify-between gap-3">
-                  <p className="kicker min-w-0 truncate">
+                <div className="sight-head flex min-w-0 items-center justify-between gap-3">
+                  <span className="range-pips order-last" aria-hidden>
+                    {Array.from({ length: 4 }, (_, i) => (
+                      <i key={i} className={i < pips ? "on" : ""} />
+                    ))}
+                  </span>
+                  <p className="kicker min-w-0">
                     {isScoutShop(nearest)
                         ? "Outfitter"
                         : isCounter(nearest)
@@ -381,11 +407,6 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
                         : `${TIER_LABEL[nearest.tier]} · ${KIND_LABEL[nearest.kind]}`}
                     {marketHere ? <span className="market-x" data-testid="market-lamp"> · {MARKET_TAG}</span> : null}
                   </p>
-                  <span className="range-pips" aria-hidden>
-                    {Array.from({ length: 4 }, (_, i) => (
-                      <i key={i} className={i < pips ? "on" : ""} />
-                    ))}
-                  </span>
                 </div>
                 <p className="sight-name font-display mt-1 truncate text-xl leading-tight">{nearest.name}</p>
                 <p className="sight-cue mt-1 text-xs text-fg-muted">{cue}</p>
@@ -403,6 +424,8 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
           >
             {canDesk ? "T" : "E"}
           </button>
+          </div>
+          </div>
         </div>
       )}
     </div>
