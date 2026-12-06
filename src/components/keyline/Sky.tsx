@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useVisibleInterval, visibleInterval } from "@/game/clock";
 import { Cloud, CloudOff } from "lucide-react";
 import { CITIES } from "@/game/data";
 import { CITY_TZ, WEATHER_LABEL, arcAt, dayPhase, phaseOverride, localClock, localMinutes, moonName, moonPhase, sunTimes, type CityWeather, type Phase, type Weather } from "@/game/sky";
@@ -35,6 +36,7 @@ function forceSky(f: { weather?: Weather; now?: number; phase?: Phase }) {
 const subscribe = (f: () => void) => (subs.add(f), () => subs.delete(f));
 const useSkyStore = () => useSyncExternalStore(subscribe, () => `${on}|${force.weather ?? ""}|${force.now ?? ""}|${force.phase ?? ""}`, () => "true||");
 
+const PULL_MS = 15 * 60_000;
 const weatherCache = new Map<CityId, CityWeather>();
 const pulls = new Map<CityId, { at: number; p: Promise<CityWeather> }>();
 /** One request per city per minute however many sky pieces are on screen (the server caches for 15 min). */
@@ -53,10 +55,7 @@ export function useSky(): SkyView {
   const cityId = useGame((s) => s.cityId);
   const [tick, setTick] = useState(0);
   const [w, setW] = useState<CityWeather | null>(weatherCache.get(cityId) ?? null);
-  useEffect(() => {
-    const t = window.setInterval(() => setTick((n) => n + 1), 30_000);
-    return () => window.clearInterval(t);
-  }, []);
+  useVisibleInterval(() => setTick((n) => n + 1), 30_000);
   useEffect(() => {
     let live = true;
     const pull = () =>
@@ -65,8 +64,11 @@ export function useSky(): SkyView {
         .catch(() => { /* clear sky */ });
     setW(weatherCache.get(cityId) ?? null);
     void pull();
-    const t = window.setInterval(pull, 15 * 60_000);
-    return () => { live = false; window.clearInterval(t); };
+    // 0.1.227: visible tab only; coming back pulls only once the 15 min are up.
+    const stop = visibleInterval(() => {
+      if (Date.now() - (pulls.get(cityId)?.at ?? 0) >= PULL_MS - 1_000) void pull();
+    }, PULL_MS);
+    return () => { live = false; stop(); };
   }, [cityId]);
   void tick;
   const now = force.now ?? Date.now();

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useVisibleInterval } from "@/game/clock";
 import { useGame } from "@/game/store";
 import { wardGoalLine, wardView } from "@/game/wardCircuit";
 
@@ -10,10 +11,7 @@ export function WardJournal() {
   const ward = useGame((s) => s.ward);
   const cityId = useGame((s) => s.cityId);
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
+  useVisibleInterval(() => setNow(Date.now()), 30_000);
   const v = ward ? wardView(ward, cityId, now) : null;
   if (!v) return null;
   return (

@@ -1,20 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useGame } from "@/game/store";
-import { cometAt, cometLeft, cometLine } from "@/game/eventVault";
-import { gameNow } from "@/game/gameClock";
+import { cometAt, cometId, cometLeft, cometLine } from "@/game/eventVault";
+import { clockShift } from "@/game/gameClock";
+import { useNow } from "@/game/clock";
 
 /**
  * 0.1.159 HUD line for the Comet vault: "Comet vault on Elm St · 14 min left" while it is open, "next comet in 1 h 10"
- * otherwise, and "cleared · next comet in …" once this walker has opened it. Re-reads every second, like the market line.
+ * otherwise, and "cleared · next comet in …" once this walker has opened it. 0.1.227: on the shared clock, re-read when a
+ * shown minute can change (every second only in a final minute).
  */
 export function CometHudLine() {
   const cityId = useGame((s) => s.cityId);
   const vaults = useGame((s) => s.vaults);
-  const [now, setNow] = useState(() => gameNow());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(gameNow()), 1_000);
-    return () => window.clearInterval(id);
-  }, []);
+  const edges = useCallback(
+    (real: number) => {
+      const shift = clockShift();
+      const c = cometAt(cityId, real + shift);
+      if (!c.open) return [c.startsAt - shift];
+      const cool = vaults[cometId(cityId, c.w)]?.coolUntil ?? 0;
+      return [c.endsAt - shift, cometAt(cityId, c.endsAt).startsAt - shift, ...(cool ? [cool] : [])];
+    },
+    [cityId, vaults],
+  );
+  const now = useNow(edges, 60_000) + clockShift();
   const line = cometLine(cityId, now);
   const v = line.poi ? vaults[line.poi.id] : undefined;
   const dark = Boolean(line.open && v && v.state === "cooling" && v.coolUntil > Date.now());

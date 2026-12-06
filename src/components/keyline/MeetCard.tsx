@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { visibleInterval } from "@/game/clock";
 import { MEET_COIN, MEET_KEY_N, MEET_KEY_TIER, meetExpiresIn, meetIncomingLine, meetLamp, meetWhat, type MeetKind } from "@/game/meetDrop";
 import { collectMeet, leaveMeet, refreshMeet, useMeet } from "@/game/meetClient";
 import { useGame } from "@/game/store";
@@ -22,9 +23,8 @@ export function MeetCard({ cityId, lampId, inReach }: { cityId: string; lampId: 
     if (!at) return;
     useMeet.setState({ line: null });
     void refreshMeet();
-    // Standing at a lamp waiting for a friend's drop: look again (refreshMeet itself allows one fetch per 30 s).
-    const id = window.setInterval(() => void refreshMeet(), 15_000);
-    return () => window.clearInterval(id);
+    // Standing at a lamp waiting for a friend's drop: look again (refreshMeet itself allows one fetch per 30 s), visible tab only.
+    return visibleInterval(() => void refreshMeet(), 15_000);
   }, [at]);
   if (!lamp || !status?.ready) return null;
   const incoming = status.incoming.find((d) => d.city === cityId && d.lamp === lamp.id);

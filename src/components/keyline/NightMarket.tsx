@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { STEP_MS, useNow } from "@/game/clock";
 import { CITIES } from "@/game/data";
 import { useGame } from "@/game/store";
 import { MARKET_TAG, clock, marketAt, marketLeft, nextMarket, type NightMarket } from "@/game/nightMarket";
@@ -6,13 +7,20 @@ import type { CityId } from "@/game/types";
 import { MARKET_COIN_CAP, MARKET_LIGHTS, bestLight, nextLight } from "@/game/marketLights";
 import { PATRON_BULBS, patronLive } from "@/game/patron";
 
-/** The market open in this city right now; re-reads every 5 s (same beat as the map sign) so the clock and the hour flip stay live. */
-export function useMarket(cityId: CityId): { market: NightMarket | null; now: number } {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(id);
-  }, []);
+/** The next moment the market opens or closes in this city. */
+function marketEdges(cityId: CityId, at: number): number[] {
+  const m = marketAt(cityId, at);
+  const next = m ? null : nextMarket(cityId, at);
+  return m ? [m.endsAt] : next ? [next.startsAt] : [];
+}
+
+/**
+ * The market open in this city right now, on the shared clock (0.1.227): an "m:ss" reader (`step` 5 s) re-renders every
+ * 5 s, then every second in the last minute; a reader that only needs the open/close flip passes `step` Infinity.
+ */
+export function useMarket(cityId: CityId, step = STEP_MS): { market: NightMarket | null; now: number } {
+  const edges = useCallback((t: number) => marketEdges(cityId, t), [cityId]);
+  const now = useNow(edges, step);
   return { market: marketAt(cityId, now), now };
 }
 

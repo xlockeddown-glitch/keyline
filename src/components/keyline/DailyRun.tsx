@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useVisibleInterval } from "@/game/clock";
 import { Flame, Trophy, X } from "lucide-react";
 import { SignInGate } from "@/lib/auth/gates";
 import { useCurrentUser, useCurrentUserState } from "@/lib/auth/use-current-user";
@@ -14,13 +15,10 @@ import type { CityId, Tier } from "@/game/types";
 import { ItemIcon, QtyChip } from "./ItemIcon";
 import { SignInCollapsed } from "./AuthChip";
 
+/** Repaints the run clock (elapsed is wall-clock from startedAt), visible tab only. */
 function useTick(on: boolean, ms = 100) {
   const [, setN] = useState(0);
-  useEffect(() => {
-    if (!on) return;
-    const id = window.setInterval(() => setN((n) => n + 1), ms);
-    return () => window.clearInterval(id);
-  }, [on, ms]);
+  useVisibleInterval(() => setN((n) => n + 1), ms, on);
 }
 
 function elapsed(p: DailyProgress | null) {

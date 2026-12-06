@@ -179,8 +179,8 @@ test("meetDrop.ts is pure rules: it imports no client-only module, and the UI ad
   for (const id of ["meet-card", "meet-collect", "meet-friend", "meet-line"]) assert.match(src("../components/keyline/MeetCard.tsx"), new RegExp(`data-testid="${id}"`));
   assert.match(src("../components/keyline/MeetCard.tsx"), /data-testid=\{`meet-\$\{kind\}`\}/);
   assert.match(src("../components/keyline/MeetCard.tsx"), /Open a friend ticket with someone first/);
-  // A friend already standing at the lamp must see a drop that lands later: the card re-asks while at a lamp.
-  assert.match(src("../components/keyline/MeetCard.tsx"), /setInterval\(\(\) => void refreshMeet\(\), 15_000\)/);
+  // A friend already standing at the lamp must see a drop that lands later: the card re-asks while at a lamp (0.1.227: visible tab only).
+  assert.match(src("../components/keyline/MeetCard.tsx"), /visibleInterval\(\(\) => void refreshMeet\(\), 15_000\)/);
   assert.match(src("../components/keyline/HqPanel.tsx"), /<WardJournal \/>\n\s*<MeetJournal \/>/);
   assert.match(src("../components/keyline/FieldGuide.tsx"), /<li>\{STRAY_GUIDE\}<\/li>\n\s*<li>\{MEET_GUIDE\}<\/li>/);
   assert.match(MEET_GUIDE, /^Meet you there: signed in, standing at a street lamp, .* a wave, 1 white key or 30 coin\./);

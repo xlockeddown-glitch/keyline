@@ -79,10 +79,15 @@ function hookVis() {
   visHooked = true;
   document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
-    if (document.hidden) void ctx.suspend();
-    else {
+    // 0.1.227: the 40 ms music clock stops with the tab too, and comes back with it while a bed is playing.
+    if (document.hidden) {
+      void ctx.suspend();
+      window.clearInterval(clock);
+      clock = 0;
+    } else {
       void ctx.resume();
       for (const r of runs.values()) r.st.next = ctx.currentTime + 0.05;
+      if (runs.size && !clock) clock = window.setInterval(tick, 40);
     }
   });
 }
@@ -562,7 +567,7 @@ export function startBed(id: ScoutId) {
   if (!ctx || !musicFilter || !musicOn || muted) return;
   musicFilter.frequency.setValueAtTime(20000, ctx.currentTime);
   switchTo(wantedBed(id, currentCity));
-  if (!clock) clock = window.setInterval(tick, 40);
+  if (!clock && !document.hidden) clock = window.setInterval(tick, 40);
 }
 
 /** 0.1.62: the city bed for play (null = back to the scout bed). Crossfades; repeated calls are no-ops. */

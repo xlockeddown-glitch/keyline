@@ -1,6 +1,7 @@
 import { SkyLayer } from "./Sky";
 import { VEIL, type Phase } from "@/game/sky";
 import { useEffect, useRef, useState } from "react";
+import { visibleInterval } from "@/game/clock";
 import type { Map as LMap, Circle, Marker, Polygon, Polyline } from "leaflet";
 import { anyPois, livePois } from "@/game/nightMarket";
 import { DEALER_REACH_M, carOf, carPace, dealerOf, dealerTap } from "@/game/cars";
@@ -346,9 +347,9 @@ export function GameMap() {
       else mark.setLatLng([at.lat, at.lng]).setIcon(ic);
     };
     tick();
-    const t = window.setInterval(tick, 700);
+    const stop = visibleInterval(tick, 700);
     return () => {
-      window.clearInterval(t);
+      stop();
       mark?.remove();
     };
   }, [plant.placing, plant.name]);
@@ -1460,8 +1461,8 @@ export function GameMap() {
       };
       setWorldScale();
       map.on("zoom zoomend", setWorldScale); // 0.1.68: every world marker scales with the map
-      const signTick = window.setInterval(fitMarketSign, 1500);
-      map.once("unload", () => window.clearInterval(signTick));
+      const signTick = visibleInterval(fitMarketSign, 1500);
+      map.once("unload", signTick);
     });
 
     void bootstrapStreets(city.id, dock.lat, dock.lng, city.pois, abort.signal)
@@ -2641,11 +2642,8 @@ export function GameMap() {
     return unsub;
   }, []);
 
-  useEffect(() => {
-    const id = window.setInterval(paintMarket, 5_000);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => visibleInterval(paintMarket, 5_000), []);
 
   useEffect(() => {
     paintDaily();
@@ -2653,10 +2651,7 @@ export function GameMap() {
   }, [dailyShow, dailyLit, streets, cityId]);
 
   // 0.1.182 Holiday Lights: the window opens and closes on the game clock (the dev clock too), so look every 5 s.
-  useEffect(() => {
-    const id = window.setInterval(() => setHolidayOn(holidayOpen(gameNow())), 5_000);
-    return () => window.clearInterval(id);
-  }, []);
+  useEffect(() => visibleInterval(() => setHolidayOn(holidayOpen(gameNow())), 5_000), []);
   useEffect(() => {
     paintHoliday();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2665,8 +2660,7 @@ export function GameMap() {
   // 0.1.184 Ward Circuit: the circuit changes at the city's own midnight, so look at the day every 30 s.
   useEffect(() => {
     setCircuitDay(cityDay(cityId, Date.now()));
-    const id = window.setInterval(() => setCircuitDay(cityDay(cityId, Date.now())), 30_000);
-    return () => window.clearInterval(id);
+    return visibleInterval(() => setCircuitDay(cityDay(cityId, Date.now())), 30_000);
   }, [cityId]);
   useEffect(() => {
     paintCircuit();

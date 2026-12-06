@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { visibleInterval } from "@/game/clock";
 import { TIER_LABEL } from "@/game/data";
 import { BLITZ_FULL, BLITZ_STEPS, BLITZ_WINDOW_MS, blitzDue, blitzPoiId, blitzTakeLine } from "@/game/dailyBlitz";
 import { choiceButtons, dropStaleFocus } from "@/game/choiceMarkup";
@@ -141,15 +142,23 @@ export function DailyBlitz() {
 
   useEffect(() => {
     if (!open || phase !== "card") return;
-    const id = window.setInterval(() => {
+    // 0.1.227: the bar repaints only while visible; the deadline itself is one timer that runs hidden too.
+    const paint = visibleInterval(() => setNow(performance.now()), 100);
+    let end = 0;
+    const due = () => {
       const t = performance.now();
-      setNow(t);
-      if (t >= deadline) {
-        window.clearInterval(id);
-        void grade(null);
+      if (t < deadline) {
+        end = window.setTimeout(due, deadline - t);
+        return;
       }
-    }, 100);
-    return () => window.clearInterval(id);
+      setNow(t);
+      void grade(null);
+    };
+    due();
+    return () => {
+      paint();
+      window.clearTimeout(end);
+    };
     // grade closes over the card that owns this deadline
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, phase, deadline]);

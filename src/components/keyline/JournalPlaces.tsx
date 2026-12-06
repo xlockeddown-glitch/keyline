@@ -1,5 +1,6 @@
 /** 0.1.67: Journal · Places in the Progress-tab row style: summary bars, tap rows, compact lists. Screen only. */
 import { useEffect, useState } from "react";
+import { visibleInterval } from "@/game/clock";
 import { CAT_LABEL, cotdAt } from "@/game/carPerks";
 import { CITIES, KIND_LABEL, TIER_LABEL } from "@/game/data";
 import { KEY_MATCHES, houseList, housePin } from "@/game/houses";
@@ -150,7 +151,7 @@ export function PlacesTab() {
   const city = CITIES[cityId];
   const homes = houseList(houses);
   const owned = useOwnedLamps();
-  const { market } = useMarket(cityId);
+  const { market } = useMarket(cityId, Infinity);
   const [open, setOpen] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const claims = useGame((s) => s.homeClaims);
@@ -159,8 +160,7 @@ export function PlacesTab() {
   useEffect(() => {
     if (open !== "house") return;
     setNow(Date.now());
-    const t = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(t);
+    return visibleInterval(() => setNow(Date.now()), 30_000);
   }, [open]);
   const toggle = (k: string) => setOpen((o) => (o === k ? null : k));
   const tiersOwned = new Set(owned.filter((o) => o.mine && !o.free).map((o) => o.tier)).size;

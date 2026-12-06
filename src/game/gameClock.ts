@@ -16,6 +16,11 @@ export function gameNow(): number {
   return shift ? Date.now() + shift : Date.now();
 }
 
+/** The dev shift in ms (always 0 in production). */
+export function clockShift(): number {
+  return shift;
+}
+
 /** Dev only: set the shift (ms added to the real clock). A no-op in production. */
 export function setDevClockShift(ms: number): void {
   if (!import.meta.env?.DEV) return;

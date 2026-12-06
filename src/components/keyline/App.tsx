@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { setCityBed } from "@/game/audio";
+import { hiddenFlag } from "@/game/clock";
 import { useGame } from "@/game/store";
 import { precachePics } from "@/game/picClue";
 import { LevelSync } from "./Levels";
@@ -24,6 +25,7 @@ export function KeylineApp() {
   const inPlay = screen !== "title" && screen !== "cities";
   useEffect(() => setCityBed(inPlay ? cityId : null), [inPlay, cityId]);
   useEffect(() => { void precachePics(); }, []);
+  useEffect(hiddenFlag, []);
   const view = screen === "title" ? <TitleScreen /> : screen === "cities" ? <CitySelect /> : screen === "loop" && looping ? <LoopScreen /> : screen === "flight" && flying ? <FlightScreen /> : <GameMap />;
   return (
     <>

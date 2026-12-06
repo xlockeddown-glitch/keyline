@@ -1,7 +1,7 @@
 /** Bump on each publish: 0.0.01 → … → 0.0.99 → 0.1.0 → 0.1.1 (package.json needs valid semver, so no "0.1.00"). Keep in sync with package.json "version". */
-export const APP_VERSION = "0.1.226";
+export const APP_VERSION = "0.1.227";
 /** Cache-bust token for hashed /assets JS. */
-export const PUBLISH_STAMP = "k1226a";
+export const PUBLISH_STAMP = "k1227a";
 /** Stylesheet outside /assets — that prefix caches 404s for a year. Smoke asserts this path 200. */
 export const SHEET_HREF = "/sheet-k07d.css";
 
@@ -327,3 +327,4 @@ export const SHEET_HREF = "/sheet-k07d.css";
 // 0.1.224: Sunday Drive retune — driving now needs 5 km for each 25-coin pay, walking still pays every 1 km, and the 8 pays a Chicago day (200 coin) are shared by walking and driving; one weighted meter on the server (a walked metre adds 5 units, a driven metre 1, a pay every 5,000 units; the mode is the device's claim, but a walk-claimed leg is judged against the on-foot ceiling, so lying never earns the faster rate), the existing column reused, no migration; the HUD chip counts pays ("Sunday Drive n/8") and the Field Guide says so (k1224a).
 // 0.1.225: Sunday Drive timing hardening — a gap over 30 s since the last ping earns nothing, the receipt-jitter allowance scales with the gap (20%, at most 1.5 s) so many tiny pings cannot add a flat allowance each, and the first ping of a new Chicago day is judged over a fixed short window instead of the time since yesterday; no change for honest players, no migration (k1225a).
 // 0.1.226: cleanup — no player-facing change: ART_DIRECTION describes the painted vaults and keys, the unused template multiplayer code and npm dependencies are gone, questServer tests run in their own step, and the on-foot receipt-jitter fraction is 21% so the fastest coat's 8 s flush received a full 1.5 s early keeps its leg (k1226a).
+// 0.1.227: background pause + one HUD clock — no change while the tab is visible except cadence: the market / comet / lockout countdowns share one visibility-aware clock (5 s steps lined up on the last minute, every second inside it; comet by the minute), and every other interval (meet refresh, sky, journals, map market / holiday / circuit / sign / plant ghost, Daily Run and Blitz repaint, the 40 ms music clock) stops while the tab is hidden and catches up at once on return; Blitz keeps one absolute deadline timer; a hidden tab pauses every CSS animation via html[data-hidden] (k1227a).

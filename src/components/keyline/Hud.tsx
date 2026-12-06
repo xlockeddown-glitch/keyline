@@ -1,7 +1,8 @@
 import { lockClock } from "@/game/lockout";
 import { SkyChip } from "./Sky";
 import { useDoubleMinutes } from "@/game/doubleClient";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNow } from "@/game/clock";
 import { Backpack, BookOpen, CircleHelp } from "lucide-react";
 import { creditHint } from "@/game/goals";
 import { CREDIT_CALM_MS, Calm } from "@/game/calm";
@@ -85,6 +86,9 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
   const reachM = interactRadius();
   const service = Boolean(nearest && (isScoutShop(nearest) || isCounter(nearest) || isBoard(nearest)));
   const recasting = Boolean(nearest && !service && (vaults[nearest.id]?.coolUntil ?? 0) > Date.now());
+  // 0.1.227: the vault you stand at re-reads the clock while it rests (its lockout "m:ss" steps like the market chip).
+  const coolUntil = nearest && !service ? (vaults[nearest.id]?.coolUntil ?? 0) : 0;
+  useNow(useCallback(() => (coolUntil ? [coolUntil] : null), [coolUntil]));
   const inReach = Boolean(nearest && hud.nearestDist <= reachM);
   const atShop = Boolean(nearest && isScoutShop(nearest) && inReach && !hud.seated);
   const atCounter = Boolean(nearest && isCounter(nearest) && inReach && !hud.seated);
@@ -107,7 +111,7 @@ export function Hud({ onVector, onInteract, onCab, onTimetable, onDesk, onMarket
   const cityVaults = useGame((s) => s.cityVaults);
   const belt = TIERS.filter((t) => t === "white" || t === "blue" || t === "green" || keys[t] > 0 || needTier === t);
   const pips = nearest ? rangePips(hud.nearestDist, reachM) : 0;
-  const { market } = useMarket(cityId);
+  const { market } = useMarket(cityId, Infinity);
   const marketHere = Boolean(
     nearest &&
       !service &&

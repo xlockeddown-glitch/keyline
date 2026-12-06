@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { visibleInterval } from "@/game/clock";
 import { CITIES } from "@/game/data";
 import { meetExpiresIn, meetWhat, type MeetDropView } from "@/game/meetDrop";
 import { refreshMeet, useMeet } from "@/game/meetClient";
@@ -15,8 +16,7 @@ export function MeetJournal() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     void refreshMeet();
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
+    return visibleInterval(() => setNow(Date.now()), 30_000);
   }, []);
   if (!status?.ready || (!status.incoming.length && !status.mine.length && !status.friends.length)) return null;
   return (
