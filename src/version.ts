@@ -1,7 +1,7 @@
 /** Bump on each publish: 0.0.01 → … → 0.0.99 → 0.1.0 → 0.1.1 (package.json needs valid semver, so no "0.1.00"). Keep in sync with package.json "version". */
-export const APP_VERSION = "0.1.230";
+export const APP_VERSION = "0.1.231";
 /** Cache-bust token for hashed /assets JS. */
-export const PUBLISH_STAMP = "k1230a";
+export const PUBLISH_STAMP = "k1231a";
 /** Stylesheet outside /assets — that prefix caches 404s for a year. Smoke asserts this path 200. */
 export const SHEET_HREF = "/sheet-k07d.css";
 
@@ -329,3 +329,4 @@ export const SHEET_HREF = "/sheet-k07d.css";
 // 0.1.226: cleanup — no player-facing change: ART_DIRECTION describes the painted vaults and keys, the unused template multiplayer code and npm dependencies are gone, questServer tests run in their own step, and the on-foot receipt-jitter fraction is 21% so the fastest coat's 8 s flush received a full 1.5 s early keeps its leg (k1226a).
 // 0.1.227: background pause + one HUD clock — no change while the tab is visible except cadence: the market / comet / lockout countdowns share one visibility-aware clock (5 s steps lined up on the last minute, every second inside it; comet by the minute), and every other interval (meet refresh, sky, journals, map market / holiday / circuit / sign / plant ghost, Daily Run and Blitz repaint, the 40 ms music clock) stops while the tab is hidden and catches up at once on return; Blitz keeps one absolute deadline timer; a hidden tab pauses every CSS animation via html[data-hidden] (k1227a).
 // 0.1.230: phone HUD polish — the six top kit buttons and the map zoom buttons (+, −, center on me) are 44 px tap targets, the kit gap tightens to 4 px at 379 px and under (6 px above), the sky button is no longer hidden under 380 px, the lamp card kicker ("Amber · Landmark") is two untruncated lines with the range pips top-right, and the map credit (Leaflet | © OpenStreetMap contributors) moved off the lamp card to just above it, right-aligned to the E button (two lines under 380 px) (k1230a).
+// 0.1.231: weekly trivia 2026-12-11 — 211 new cards in plus_20261211 (147 evergreen, 64 current events Nov 11–Dec 11 2026; diff 69/100/42, lean celebrity and games, no math), every card sourced and Claude source-checked in full, fact-deduped against all of main; Turner Prize 2026 winner cards added and its shortlist, exhibition and announcement cards moved to the right tense, no answer changes (k1231a).

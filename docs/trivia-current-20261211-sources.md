@@ -1,0 +1,68 @@
+# Trivia current-events sources — batch 20261211 (weekly run)
+
+Bank: `src/game/banks/plus_20261211.ts`. Window: settled facts from 11 November 2026 through 11 December 2026 (mostly news since 4 December), each prompt time-anchored. Wikipedia pages fetched 11 Dec 2026 (America/Chicago); in-window hooks were first located on the Wikipedia Current events portal pages for the same dates. Every card was source-checked against the page text (the free-model cross-check cannot run; no keys).
+
+- [arts] In December 2026, which film led the 84th Golden Globe Awards nominations with nine? — **The Odyssey** — https://en.wikipedia.org/wiki/84th_Golden_Globe_Awards
+- [arts] In December 2026, which TV series led the 84th Golden Globe Awards nominations with five? — **Beef** — https://en.wikipedia.org/wiki/84th_Golden_Globe_Awards
+- [arts] In December 2026, which venue hosted the Kennedy Center Honors, a first outside the Kennedy Center? — **Capital One Arena** — https://en.wikipedia.org/wiki/Kennedy_Center_Honors
+- [arts] In December 2026, why was the Kennedy Center Honors ceremony moved to a sports arena? — **The center's temporary closure** — https://en.wikipedia.org/wiki/Kennedy_Center_Honors
+- [arts] Which actor was among the 2026 Kennedy Center Honors recipients celebrated at the December 2026 ceremony? — **Andy Garcia** — https://en.wikipedia.org/wiki/Kennedy_Center_Honors
+- [arts] In December 2026, what price was agreed for The New York Times Company to buy Letterboxd? — **US$330 million** — https://en.wikipedia.org/wiki/Letterboxd
+- [arts] In December 2026, which artist won the Turner Prize for the spoken-word poem 'The Ruin'? — **Simeon Barclay** — https://en.wikipedia.org/wiki/Turner_Prize https://www.tate.org.uk/press/press-releases/turner-prize-2026-shortlist-announced
+- [arts] The Turner Prize 2026 winner, announced in December 2026, is a spoken-word poem about a journey over which road? — **M62** — https://en.wikipedia.org/wiki/Turner_Prize https://www.tate.org.uk/press/press-releases/turner-prize-2026-shortlist-announced
+- [arts] In December 2026, the Turner Prize was won for the first time by what kind of work? — **A performance work** — https://en.wikipedia.org/wiki/Turner_Prize https://www.tate.org.uk/press/press-releases/turner-prize-2026-shortlist-announced
+- [celebrity] In December 2026, who was named Time's Person of the Year? — **Dario Amodei** — https://en.wikipedia.org/wiki/Time_Person_of_the_Year
+- [celebrity] In December 2026, which basketball player was named Time's Athlete of the Year? — **Jalen Brunson** — https://en.wikipedia.org/wiki/Time_Person_of_the_Year
+- [celebrity] In December 2026, who was named Time's Entertainer of the Year? — **Nathan Fielder** — https://en.wikipedia.org/wiki/Time_Person_of_the_Year
+- [celebrity] In December 2026, which singer was named Time's Icon of the Year? — **Bad Bunny** — https://en.wikipedia.org/wiki/Time_Person_of_the_Year
+- [games] At The Game Awards 2026, how many awards did Grand Theft Auto VI win? — **Eight** — https://en.wikipedia.org/wiki/The_Game_Awards_2026
+- [games] At The Game Awards 2026, who won Best Performance for Grand Theft Auto VI? — **Manni L. Perez** — https://en.wikipedia.org/wiki/The_Game_Awards_2026
+- [games] In December 2026, which Los Angeles venue hosted The Game Awards 2026? — **Peacock Theater** — https://en.wikipedia.org/wiki/The_Game_Awards_2026
+- [nature] In which Russian region did the Shiveluch volcano begin erupting in December 2026? — **Kamchatka** — https://en.wikipedia.org/wiki/Shiveluch
+- [political] Who won The Gambia's presidential election held in December 2026? — **Adama Barrow** — https://en.wikipedia.org/wiki/2026_Gambian_presidential_election
+- [political] Which party's candidate was narrowly beaten by the winner of The Gambia's December 2026 presidential election? — **United Democratic Party** — https://en.wikipedia.org/wiki/2026_Gambian_presidential_election
+- [political] In December 2026, which Gambian ex-interior minister had his Swiss sentence raised to life imprisonment? — **Ousman Sonko** — https://en.wikipedia.org/wiki/2026_Gambian_presidential_election
+- [political] Who was the first woman on a Gambian presidential ballot, at the December 2026 election? — **Isatou Touray** — https://en.wikipedia.org/wiki/2026_Gambian_presidential_election
+- [political] Who became leader of Israel's 38th government when it was formed in December 2026? — **Gadi Eisenkot** — https://en.wikipedia.org/wiki/2026_Israeli_legislative_election
+- [political] Whose government was succeeded when Israel's 38th government was formed in December 2026? — **Benjamin Netanyahu** — https://en.wikipedia.org/wiki/2026_Israeli_legislative_election
+- [political] Which party won the most seats in Northern Cyprus's December 2026 parliamentary election? — **Republican Turkish Party** — https://en.wikipedia.org/wiki/2026_Northern_Cypriot_parliamentary_election
+- [political] Who led the CTP to first place in Northern Cyprus's December 2026 parliamentary election? — **Sıla Usar İncirli** — https://en.wikipedia.org/wiki/2026_Northern_Cypriot_parliamentary_election
+- [political] Which party returned to Northern Cyprus's parliament with 3 seats in the December 2026 election? — **Communal Democracy Party** — https://en.wikipedia.org/wiki/2026_Northern_Cypriot_parliamentary_election
+- [political] In December 2026, who was elected to the Swiss Federal Council to replace Guy Parmelin? — **Marco Chiesa** — https://en.wikipedia.org/wiki/2026_Swiss_Federal_Council_election
+- [political] Marco Chiesa, elected to the Swiss Federal Council in December 2026, represented which canton? — **Ticino** — https://en.wikipedia.org/wiki/2026_Swiss_Federal_Council_election
+- [political] In December 2026, South Korea's National Assembly impeached which Supreme Court chief justice? — **Cho Hee-dae** — https://en.wikipedia.org/wiki/Cho_Hee-dae
+- [political] Cho Hee-dae's December 2026 impeachment concerned his alleged conduct during which 2024 crisis? — **Martial law crisis** — https://en.wikipedia.org/wiki/Cho_Hee-dae
+- [political] After his December 2026 impeachment, Cho Hee-dae was suspended pending a decision by which body? — **Constitutional Court** — https://en.wikipedia.org/wiki/Cho_Hee-dae
+- [political] In December 2026, India's Parliament passed a bill raising the Lok Sabha's maximum seats from 550 to what? — **850** — https://en.wikipedia.org/wiki/Constitution_%28132nd_Amendment%29_Bill%2C_2026
+- [political] Who tabled India's Constitution (132nd Amendment) Bill in the Lok Sabha in November 2026? — **Arjun Ram Meghwal** — https://en.wikipedia.org/wiki/Constitution_%28132nd_Amendment%29_Bill%2C_2026
+- [political] India's 132nd Amendment Bill, passed in December 2026, seeks to reserve what share of seats for women? — **One-third** — https://en.wikipedia.org/wiki/Constitution_%28132nd_Amendment%29_Bill%2C_2026
+- [political] As of December 2026, who was President-elect of Switzerland, due to take office on January 1, 2027? — **Ignazio Cassis** — https://en.wikipedia.org/wiki/Ignazio_Cassis
+- [political] In December 2026, who was elected chair of Uzbekistan's ruling New Uzbekistan Party? — **Saida Mirziyoyeva** — https://en.wikipedia.org/wiki/New_Uzbekistan_Party
+- [political] In December 2026, who was elected Minister-president of the German state of Saxony-Anhalt? — **Ulrich Siegmund** — https://en.wikipedia.org/wiki/Ulrich_Siegmund
+- [political] Ulrich Siegmund, who became Saxony-Anhalt's minister-president in December 2026, belongs to which party? — **AfD** — https://en.wikipedia.org/wiki/Ulrich_Siegmund
+- [political] Whom did Ulrich Siegmund succeed as Minister-president of Saxony-Anhalt in December 2026? — **Sven Schulze** — https://en.wikipedia.org/wiki/Ulrich_Siegmund
+- [science] As of December 2026, which virus was the cause of the 2026 Ebola epidemic? — **Bundibugyo virus** — https://en.wikipedia.org/wiki/2026_Ebola_epidemic
+- [science] As of early December 2026, which country had by far the most confirmed deaths in the 2026 Ebola epidemic? — **Democratic Republic of the Congo** — https://en.wikipedia.org/wiki/2026_Ebola_epidemic
+- [science] In December 2026, NASA released the first raw images from which newly launched space telescope? — **Nancy Grace Roman** — https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope
+- [sports] In December 2026, which team beat Miami 34–31 to win the ACC Championship Game? — **Wake Forest** — https://en.wikipedia.org/wiki/2026_ACC_Championship_Game
+- [sports] At the December 2026 Abu Dhabi Grand Prix, which driver took his maiden Formula One pole position? — **Isack Hadjar** — https://en.wikipedia.org/wiki/2026_Abu_Dhabi_Grand_Prix
+- [sports] With his December 2026 victory, how many Abu Dhabi Grand Prix wins had Max Verstappen reached? — **Six** — https://en.wikipedia.org/wiki/2026_Abu_Dhabi_Grand_Prix
+- [sports] Who was Formula One World Drivers' Champion when the 2026 season ended in December 2026? — **Kimi Antonelli** — https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship
+- [sports] When the 2026 Formula One season ended in December 2026, which driver was championship runner-up? — **Max Verstappen** — https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship
+- [sports] As of December 2026, Kimi Antonelli was the first Italian F1 champion since which driver? — **Alberto Ascari** — https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship
+- [sports] In December 2026, which team beat Texas to win the SEC Championship Game? — **Georgia** — https://en.wikipedia.org/wiki/2026_SEC_Championship_Game
+- [sports] In December 2026, which quarterback was named MVP of the SEC Championship Game? — **Gunner Stockton** — https://en.wikipedia.org/wiki/2026_SEC_Championship_Game
+- [sports] In December 2026, which stadium hosted the SEC Championship Game? — **Mercedes-Benz Stadium** — https://en.wikipedia.org/wiki/2026_SEC_Championship_Game
+- [sports] The December 2026 SEC Championship Game was the final one because of the expansion of what? — **College Football Playoff** — https://en.wikipedia.org/wiki/2026_SEC_Championship_Game
+- [sports] Which city hosted the World Aquatics Swimming Championships (25 m) in December 2026? — **Beijing** — https://en.wikipedia.org/wiki/2026_World_Aquatics_Swimming_Championships_%2825_m%29
+- [sports] Who was named Best Male swimmer at the December 2026 short-course World Swimming Championships? — **Léon Marchand** — https://en.wikipedia.org/wiki/2026_World_Aquatics_Swimming_Championships_%2825_m%29
+- [sports] Who was named Best Female swimmer at the December 2026 short-course World Swimming Championships? — **Kate Douglass** — https://en.wikipedia.org/wiki/2026_World_Aquatics_Swimming_Championships_%2825_m%29
+- [sports] In December 2026, who won the men's Alpine Ski World Cup giant slalom at Beaver Creek? — **Marco Odermatt** — https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup
+- [sports] In December 2026, who won the men's Alpine Ski World Cup super-G at Beaver Creek? — **Raphael Haaser** — https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup
+- [sports] In November 2026, who won the men's Alpine Ski World Cup slalom in Gurgl? — **Timon Haugan** — https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup
+- [sports] In December 2026, who finished second in the men's World Cup downhill at Beaver Creek? — **Marco Schwarz** — https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup
+- [sports] In December 2026, which South African became the youngest with hundreds in all 3 international formats? — **Lhuan-dre Pretorius** — https://en.wikipedia.org/wiki/Lhuan-dre_Pretorius
+- [sports] In December 2026, Lhuan-dre Pretorius hit his maiden ODI century against which team? — **Bangladesh** — https://en.wikipedia.org/wiki/Lhuan-dre_Pretorius
+- [sports] As of December 2026, how many Constructors' Championships had the Mercedes F1 team won? — **Nine** — https://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One
+- [sports] Which defending champion lost the World Chess Championship match that ended in December 2026? — **Gukesh Dommaraju** — https://en.wikipedia.org/wiki/World_Chess_Championship_2026
+- [sports] In December 2026, Javokhir Sindarov became which numbered undisputed World Chess Champion? — **19th** — https://en.wikipedia.org/wiki/World_Chess_Championship_2026

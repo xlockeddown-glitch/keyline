@@ -51,15 +51,15 @@ export const CUR_FOOD_20261021: TriviaQ[] = [
 ];
 
 export const CUR_ARTS_20261021: TriviaQ[] = [
-  q("The Turner Prize 2026 exhibition (Sept 2026–Mar 2027) was staged in…", ["Hull", "Middlesbrough", "Eastbourne", "Liverpool"], "Middlesbrough", 2),
+  q("The Turner Prize 2026 exhibition (Sept 2026–Mar 2027) is being held in…", ["Hull", "Middlesbrough", "Eastbourne", "Liverpool"], "Middlesbrough", 2),
   q("Which artist on the Turner Prize 2026 shortlist was born in France?", ["Simeon Barclay", "Marguerite Humeau", "Kira Freije", "Tanoa Sasraku"], "Marguerite Humeau", 3),
   q("In Sept 2026, sound artist Christine Sun Kim was named a…", ["Turner Prize winner", "MacArthur Fellow", "Pulitzer winner", "Venice Golden Lion winner"], "MacArthur Fellow", 2),
   q("A 2026 MacArthur 'genius grant' is worth how much over five years?", ["$500,000", "$625,000", "$800,000", "$1 million"], "$800,000", 2),
   q("In Sept 2026, Shakespeare's Globe opened a public library holding a 1632…", ["first folio", "second folio", "quarto Hamlet", "Stationers' Register"], "second folio", 2),
   q("The Zaha Hadid Foundation's reopened London HQ (late 2026) is a former…", ["Victorian power station", "Victorian schoolhouse", "Georgian church hall", "railway arch workshop"], "Victorian schoolhouse", 2),
   q("The 2026 Emmy for drama writing went to Vince Gilligan for…", ["Better Call Saul", "Pluribus", "Slow Horses", "The Pitt"], "Pluribus", 1),
-  q("The Turner Prize 2026 winner announcement was scheduled for…", ["10 Nov 2026", "10 Dec 2026", "1 Jan 2027", "29 Mar 2027"], "10 Dec 2026", 2),
-  q("How many artists are on the Turner Prize 2026 shortlist?", ["three", "four", "five", "six"], "four", 1),
+  q("The Turner Prize 2026 winner was announced on…", ["10 Nov 2026", "10 Dec 2026", "1 Jan 2027", "29 Mar 2027"], "10 Dec 2026", 2),
+  q("How many artists were on the Turner Prize 2026 shortlist?", ["three", "four", "five", "six"], "four", 1),
   q("The Zaha Hadid Foundation's London HQ (reopening late 2026) is in which district?", ["Clerkenwell", "Shoreditch", "Bloomsbury", "Southwark"], "Clerkenwell", 3),
 ];
 
