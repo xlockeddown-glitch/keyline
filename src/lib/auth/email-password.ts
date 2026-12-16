@@ -12,7 +12,9 @@
  *     The existing per-IP cap still applies (and covers a request with no email). No new table.
  *   - 0.1.192: that cap counts tries before the password is checked, so on its own it let anyone who knows an email
  *     lock the owner out. A device the player already signed in from (signed cookie, `./trusted-device.server`)
- *     skips the per-account cap; strangers, and a new device, are still held to it.
+ *     skips the per-account cap; strangers, and a new device, are still held to it. A password reset, a password
+ *     change, or removing an unconfirmed password retires cookies minted before that moment, so a device that
+ *     proved the old password cannot keep skipping the cap.
  *   - Linking: an existing Google / X walker who signs up with the same email is told to sign in with Google / X
  *     (or reset to add a password). A Google or gate sign-in whose email matches an UNCONFIRMED password account
  *     links into it but removes that password — whoever typed it never proved they own the email. An X sign-in
@@ -22,7 +24,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { canonicalAuthLink, resetPasswordEmail, verifyEmail, type Mailer } from "./mailer.server.ts";
 import { createHash } from "node:crypto";
 import type { AuthRateLimitStore } from "./rate-limit.server.ts";
-import { DEVICE_COOKIE, DEVICE_TTL_MS, checkDevice, cookieFrom, mintDevice } from "./trusted-device.server.ts";
+import { DEVICE_COOKIE, DEVICE_RESET_PREFIX, DEVICE_TTL_MS, checkDevice, cookieFrom, deviceIssuedAt, deviceTrusts, mintDevice } from "./trusted-device.server.ts";
 
 export const emailAndPasswordEnabled = true;
 
@@ -131,6 +133,11 @@ export function emailPasswordAuthOptions(mailer: Mailer | null, opts?: { signInL
       requireEmailVerification: false,
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: 3600,
+      // Sessions die on reset. The trusted-device cookie is not a session: retire it too, or a browser that
+      // signed in with the old password keeps skipping the per-account cap from any IP for the cookie's 90 days.
+      onPasswordReset: async ({ user }: { user: { id: string } }) => {
+        await forgetTrustedDevices(opts?.signInLimit, user.id);
+      },
       ...(mailer
         ? {
             sendResetPassword: async (
@@ -166,7 +173,7 @@ export function emailPasswordAuthOptions(mailer: Mailer | null, opts?: { signInL
         if (ctx.path === "/sign-in/email" && opts?.signInLimit) {
           const email = (ctx.body as { email?: unknown } | null | undefined)?.email;
           const r = await consumeSignInAccountLimit(opts.signInLimit, email);
-          if (!r.allowed && !(await knownDevice(ctx, email))) {
+          if (!r.allowed && !(await knownDevice(ctx, email, opts.signInLimit))) {
             throw new APIError("TOO_MANY_REQUESTS", { message: "Too many tries. Wait a minute and try again.", code: "TOO_MANY_REQUESTS" });
           }
         }
@@ -175,7 +182,13 @@ export function emailPasswordAuthOptions(mailer: Mailer | null, opts?: { signInL
         if (problem) throw new APIError("BAD_REQUEST", { message: problem, code: "SIGN_UP_REFUSED" });
       }),
       // After a successful email sign-in or sign-up, remember this device for this account (and refresh it).
+      // A successful password change or first password set retires cookies minted under the previous secret.
       after: createAuthMiddleware(async (ctx) => {
+        if (opts?.signInLimit && (ctx.path === "/change-password" || ctx.path === "/set-password")) {
+          const bag = ctx.context as { returned?: unknown; session?: { user?: { id?: string } } };
+          const id = bag.session?.user?.id;
+          if (id && bag.returned != null && !(bag.returned instanceof APIError)) await forgetTrustedDevices(opts.signInLimit, id);
+        }
         if (ctx.path !== "/sign-in/email" && ctx.path !== "/sign-up/email") return;
         const id = ctx.context.newSession?.user?.id;
         if (!id) return;
@@ -196,14 +209,22 @@ type HookCtx = {
   context: { secret: string; internalAdapter: { findUserByEmail(email: string): Promise<{ user: { id: string } } | null> } };
 };
 
+/** Retire trusted-device cookies for this account. A missing store (tests with no limiter) is a no-op. */
+export async function forgetTrustedDevices(store: AuthRateLimitStore | undefined, userId: string, now = Date.now()): Promise<void> {
+  if (!store || !userId) return;
+  await store.set(`${DEVICE_RESET_PREFIX}${userId}`, { count: 1, lastRequest: now });
+}
+
 /** True when the request carries this account's trusted-device cookie. Only read once the cap has been spent. */
-async function knownDevice(ctx: HookCtx, email: unknown): Promise<boolean> {
+async function knownDevice(ctx: HookCtx, email: unknown, store?: AuthRateLimitStore): Promise<boolean> {
   if (typeof email !== "string") return false;
   const token = cookieFrom(ctx.headers?.get("cookie"), DEVICE_COOKIE);
   if (!token) return false;
   try {
     const found = await ctx.context.internalAdapter.findUserByEmail(email.trim().toLowerCase());
-    return found ? checkDevice(ctx.context.secret, token, found.user.id) : false;
+    if (!found || !checkDevice(ctx.context.secret, token, found.user.id)) return false;
+    const reset = store ? await store.get(`${DEVICE_RESET_PREFIX}${found.user.id}`) : null;
+    return deviceTrusts(deviceIssuedAt(token, found.user.id), reset ? Number(reset.lastRequest) : null);
   } catch {
     return false;
   }
@@ -229,6 +250,7 @@ type GuardAdapter = {
 export async function dropUnprovenPassword(
   account: { providerId: string; userId: string },
   adapter: GuardAdapter | undefined,
+  store?: AuthRateLimitStore,
 ): Promise<{ removed: number }> {
   if (!adapter || account.providerId === "credential" || !account.userId) return { removed: 0 };
   const user = await adapter.findUserById(account.userId);
@@ -245,6 +267,9 @@ export async function dropUnprovenPassword(
   if (user.emailVerified) return { removed: 0 };
   for (const c of creds) await adapter.deleteAccount(c.id);
   await adapter.deleteUserSessions(account.userId);
+  // The squatter's browser still holds the trusted-device cookie from the sign-up. It must not skip the cap
+  // on the account the proving sign-in just took.
+  await forgetTrustedDevices(store, account.userId);
   console.log(`[auth] removed unconfirmed password on link provider=${account.providerId} user=${account.userId}`);
   return { removed: creds.length };
 }

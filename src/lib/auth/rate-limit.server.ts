@@ -7,6 +7,7 @@
  * rate-limit row couldn't be written.
  */
 import { randomUUID } from "node:crypto";
+import { DEVICE_RESET_PREFIX, DEVICE_TTL_MS } from "./trusted-device.server.ts";
 
 type Query = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
 type Rule = { window: number; max: number };
@@ -52,7 +53,10 @@ export function authRateLimitStorage(getQuery: () => Promise<Query>, now: () => 
         // is an hour, so a row idle for two hours is dead; sweep them at most every ten minutes per instance.
         if (t - prunedAt > PRUNE_EVERY_MS) {
           prunedAt = t;
-          await q(`delete from "rateLimit" where "lastRequest" < $1`, [t - STALE_MS]).catch(() => undefined);
+          // devreset rows are the password-change marker for the trusted-device cookie. They must outlive the
+          // two-hour sweep (the cookie lasts 90 days) and are dropped once that cookie could no longer be valid.
+          await q(`delete from "rateLimit" where "lastRequest" < $1 and "key" not like $2`, [t - STALE_MS, `${DEVICE_RESET_PREFIX}%`]).catch(() => undefined);
+          await q(`delete from "rateLimit" where "key" like $1 and "lastRequest" < $2`, [`${DEVICE_RESET_PREFIX}%`, t - DEVICE_TTL_MS]).catch(() => undefined);
         }
         // New key or window elapsed -> 1 with a fresh window; otherwise +1 (denied requests keep counting, so a
         // hammering client stays blocked until the window that started at its first request runs out).

@@ -12,7 +12,7 @@ import { canonicalAuthLink, mailerFromEnv, resetPasswordEmail, RESEND_ENDPOINT, 
 import { emailAuthMessage } from "./email-messages.ts";
 import { authRateLimitStorage } from "./rate-limit.server.ts";
 import { sessionUserFromHeaders } from "./session-lookup.ts";
-import { DEVICE_COOKIE, DEVICE_TTL_MS, checkDevice, mintDevice } from "./trusted-device.server.ts";
+import { DEVICE_COOKIE, DEVICE_RESET_PREFIX, DEVICE_TTL_MS, checkDevice, deviceTrusts, mintDevice } from "./trusted-device.server.ts";
 
 const quiet = () => {};
 
@@ -28,7 +28,7 @@ async function setup(mailer: Mailer | null, extra: Record<string, unknown> = {},
       accountLinking: { enabled: true, trustedProviders: ["grok-google", "grok-x", "grok-gate"], requireLocalEmailVerified: false },
     },
     databaseHooks: {
-      account: { create: { before: async (account, ctx) => void (await dropUnprovenPassword(account, ctx?.context.internalAdapter ?? ((await holder.auth!.$context).internalAdapter as never))) } },
+      account: { create: { before: async (account, ctx) => void (await dropUnprovenPassword(account, ctx?.context.internalAdapter ?? ((await holder.auth!.$context).internalAdapter as never), signInLimit)) } },
     },
     ...emailPasswordAuthOptions(mailer, signInLimit ? { signInLimit } : undefined),
     logger: { disabled: true },
@@ -155,6 +155,18 @@ test("squatter guard: Google sign-in onto an UNCONFIRMED password account links 
   assert.equal(id, squat.user.id, "same user: no duplicate row on the board");
   assert.equal(db.account!.filter((a) => a.providerId === "credential").length, 0);
   assert.equal(await errCode(auth.api.signInEmail({ body: { email: "victim@gmail.example", password: "squat-pass-1" } })), "INVALID_EMAIL_OR_PASSWORD");
+});
+
+test("taking over an unconfirmed password retires trusted-device cookies for that account", async () => {
+  const pg = await PGlite.create();
+  await pg.exec(readFileSync(new URL("../../../migrations/0017_auth_rate_limit.sql", import.meta.url), "utf8"));
+  const store = authRateLimitStorage(async () => async (text, params) => (await pg.query(text, params)).rows as Record<string, unknown>[]);
+  const { auth, oauth } = await setup(null, {}, store);
+  const squat = await auth.api.signUpEmail({ body: { name: "Squatter", email: "victim@gmail.example", password: "squat-pass-1" } });
+  await oauth("grok-google", { id: "g-v", email: "victim@gmail.example", emailVerified: true, name: "Victim" });
+  const row = await store.get(`${DEVICE_RESET_PREFIX}${squat.user.id}`);
+  assert.ok(row && Number(row.lastRequest) > 0, "the squatter's device cookie is retired when the password is removed");
+  await pg.close();
 });
 
 test("squatter guard: an unverified X sign-in cannot take over a password account", async () => {
@@ -479,6 +491,11 @@ test("0.1.192 trusted-device cookie: bound to the user, signed, and it expires",
   assert.equal(checkDevice(SECRET, good.slice(0, -1) + (good.endsWith("0") ? "1" : "0"), "user-1", t0 + 1000), false, "tampered mac");
   assert.equal(checkDevice(SECRET, good, "user-1", t0 + DEVICE_TTL_MS + 1), false, "expired");
   for (const junk of ["", "x", "v1.a.b.c", undefined, null]) assert.equal(checkDevice(SECRET, junk as never, "user-1", t0), false);
+  const issued = t0;
+  assert.equal(deviceTrusts(issued, null), true, "no password change: the cookie still skips the cap");
+  assert.equal(deviceTrusts(issued, issued), true, "a cookie minted at the change still counts");
+  assert.equal(deviceTrusts(issued, issued + 1), false, "a cookie minted before the change does not");
+  assert.equal(deviceTrusts(null, issued), false);
 });
 
 test("0.1.192 cleanup: stale rate-limit rows (including keys for emails that never existed) are pruned, and keys hold no email", async () => {
@@ -498,6 +515,38 @@ test("0.1.192 cleanup: stale rate-limit rows (including keys for emails that nev
   clock.t += 3 * 3600_000; // far past every window (the longest is one hour)
   await store.consume("fresh|/sign-in/email", { window: 60, max: 5 });
   assert.equal(await count(), 1, "only the fresh row is left");
+  await pg.close();
+});
+
+test("a trusted-device cookie from before a password reset no longer skips the per-account cap", async () => {
+  const { sent, mailer } = captureMailer();
+  const pg = await PGlite.create();
+  await pg.exec(readFileSync(new URL("../../../migrations/0017_auth_rate_limit.sql", import.meta.url), "utf8"));
+  const store = authRateLimitStorage(async () => async (text, params) => (await pg.query(text, params)).rows as Record<string, unknown>[]);
+  const { auth } = await setup(mailer, { rateLimit: { enabled: true, ...AUTH_RATE_LIMIT, customStorage: store } }, store);
+  const up = await http(auth, "sign-up/email", { name: "Ryan Gray", email: "ryan@example.com", password: "lantern-walk-1" }, "1.1.1.1");
+  assert.equal(up.status, 200);
+  const stolen = cookieOf(up.res, DEVICE_COOKIE);
+  assert.ok(stolen, "sign-up leaves a trusted-device cookie");
+  sent.length = 0;
+  await auth.api.requestPasswordReset({ body: { email: "ryan@example.com", redirectTo: "/reset-password" } });
+  const token = /reset-password\/([^\s?]+)/.exec(sent.at(-1)!.text)![1]!;
+  await auth.api.resetPassword({ body: { token, newPassword: "new-lantern-2" } });
+  // The owner signs in with the new password and gets a cookie minted after the reset.
+  const fresh = await signIn(auth, "ryan@example.com", "new-lantern-2", "8.8.8.8");
+  assert.equal(fresh.status, 200, "the new password signs in");
+  const renewed = cookieOf(fresh.res, DEVICE_COOKIE);
+  assert.ok(renewed && renewed !== stolen, "sign-in after the reset mints a new device cookie");
+  // Four more misses fill the account cap (the successful sign-in already counted).
+  for (let i = 0; i < 4; i++) {
+    assert.equal((await signIn(auth, "ryan@example.com", "guess-guess-1", `10.9.0.${i + 1}`)).status, 401, `try ${i + 1}`);
+  }
+  const blocked = await signIn(auth, "ryan@example.com", "guess-guess-1", "10.9.0.60", stolen);
+  assert.equal(blocked.status, 429, "the pre-reset cookie no longer skips the account cap");
+  assert.equal(blocked.code, "TOO_MANY_REQUESTS");
+  const still = await signIn(auth, "ryan@example.com", "guess-guess-1", "10.9.0.61", renewed);
+  assert.equal(still.status, 401, "a cookie minted after the reset still skips the cap");
+  assert.equal(still.code, "INVALID_EMAIL_OR_PASSWORD");
   await pg.close();
 });
 
