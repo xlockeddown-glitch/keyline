@@ -223,8 +223,10 @@ test("all four monthly quests turn Lucky on for next month, or pay 25,000 coin t
   assert.equal(owner.wallet.coins - before, LUCKY_OWNED_COIN);
   assert.equal(owner.wallet.meta.luckyMonth, "");
   // Lucky turned on for NEXT month is not live yet, so a lucky hit this month pays nothing extra.
-  const live = await awardGrade(sql, ed, "lk1", pay({ lucky: true, luckyHit: true }));
-  const plain = await awardGrade(sql, ed, "lk2", pay({ lucky: true, luckyHit: false }));
+  // 11:30 AM CDT in Austin, minute 30: outside Night Market (6–7 PM CT) and the comet's first 10 minutes.
+  const dealtAt = Date.UTC(2026, 6, 15, 16, 30, 0);
+  const live = await awardGrade(sql, ed, "lk1", pay({ lucky: true, luckyHit: true, dealtAt }));
+  const plain = await awardGrade(sql, ed, "lk2", pay({ lucky: true, luckyHit: false, dealtAt }));
   assert.equal(Object.values(live.award?.keys ?? {}).reduce((a, b) => a + (b ?? 0), 0), Object.values(plain.award?.keys ?? {}).reduce((a, b) => a + (b ?? 0), 0));
 });
 

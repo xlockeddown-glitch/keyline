@@ -16,6 +16,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEVICE_COOKIE = "__Host-keyline-device";
 export const DEVICE_TTL_MS = 90 * 86_400_000;
+/**
+ * Rate-limit row written when a password stops being proof of this device (reset, change, or an unconfirmed
+ * password removed on a proving sign-in). A cookie minted before that time no longer skips the per-account cap.
+ * Kept out of the ordinary two-hour sweep; it only has to outlive the cookie.
+ */
+export const DEVICE_RESET_PREFIX = "devreset|";
 
 const mac = (secret: string, userId: string, exp: number) =>
   createHmac("sha256", secret).update(`keyline-device|v1|${userId}|${exp}`).digest("hex").slice(0, 32);
@@ -23,6 +29,27 @@ const mac = (secret: string, userId: string, exp: number) =>
 export function mintDevice(secret: string, userId: string, now: number = Date.now()): string {
   const exp = now + DEVICE_TTL_MS;
   return `v1.${userId}.${exp}.${mac(secret, userId, exp)}`;
+}
+
+/** When this cookie was minted, from its expiry. Null when it is not this user's v1 cookie. */
+export function deviceIssuedAt(token: unknown, userId: string): number | null {
+  if (typeof token !== "string" || !userId || token.length > 300) return null;
+  const parts = token.split(".");
+  if (parts.length !== 4 || parts[0] !== "v1" || parts[1] !== userId) return null;
+  const exp = Number(parts[2]);
+  if (!Number.isFinite(exp)) return null;
+  return exp - DEVICE_TTL_MS;
+}
+
+/**
+ * Whether a cookie minted at `issuedAt` may still skip the per-account cap.
+ * `resetAt` is the server time the password stopped being the one this device proved, or null when it never has.
+ */
+export function deviceTrusts(issuedAt: number | null, resetAt: number | null): boolean {
+  if (issuedAt == null || !Number.isFinite(issuedAt)) return false;
+  if (resetAt == null) return true;
+  if (!Number.isFinite(resetAt)) return false;
+  return issuedAt >= resetAt;
 }
 
 /** True only for an unexpired cookie, signed by this server, for exactly this user id. */

@@ -225,7 +225,7 @@ export const auth = betterAuth({
         // X is refused by the same guard — its email is not proof of the mailbox.
         before: async (account, ctx) => {
           // Outside a request scope the hook gets no ctx; fall back to this instance's adapter.
-          await dropUnprovenPassword(account, ctx?.context.internalAdapter ?? (await auth.$context).internalAdapter);
+          await dropUnprovenPassword(account, ctx?.context.internalAdapter ?? (await auth.$context).internalAdapter, authRateLimitStore);
         },
         after: async (account) => {
           const h = createHash("sha256").update(String(account.accountId)).digest("hex").slice(0, 10);

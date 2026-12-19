@@ -641,14 +641,20 @@ test("0.1.222 print-shop copy describes the painted vault", () => {
   assert.doesNotMatch(read("../components/keyline/PaintVat.tsx"), /The slot still shows/);
 });
 
-test("0.1.231 version pins: 0.1.231 / k1231a everywhere (weekly trivia 2026-12-11)", () => {
+test("0.1.231 weekly trivia 2026-12-11: the changelog line still holds", () => {
+  // 0.1.232: the live version moved on; the current-version pins live in the newest slice's test.
   const v = read("../version.ts");
-  assert.match(v, /APP_VERSION = "0\.1\.231"/);
-  assert.match(v, /PUBLISH_STAMP = "k1231a"/);
-  assert.match(v, /\n\/\/ 0\.1\.231: weekly trivia 2026-12-11 — [^\n]*\(k1231a\)\.\n$/);
+  assert.match(v, /\n\/\/ 0\.1\.231: weekly trivia 2026-12-11 — [^\n]*\(k1231a\)\.\n/);
+});
+
+test("0.1.232 version pins: 0.1.232 / k1232a everywhere (weekly trivia 2026-12-18)", () => {
+  const v = read("../version.ts");
+  assert.match(v, /APP_VERSION = "0\.1\.232"/);
+  assert.match(v, /PUBLISH_STAMP = "k1232a"/);
+  assert.match(v, /\n\/\/ 0\.1\.232: weekly trivia 2026-12-18 — [^\n]*\(k1232a\)\.\n$/);
   const pkg = JSON.parse(read("../../package.json")) as { version: string };
-  assert.equal(pkg.version, "0.1.231");
+  assert.equal(pkg.version, "0.1.232");
   const lock = JSON.parse(read("../../package-lock.json")) as { version: string; packages: Record<string, { version?: string }> };
-  assert.equal(lock.version, "0.1.231");
-  assert.equal(lock.packages[""]!.version, "0.1.231");
+  assert.equal(lock.version, "0.1.232");
+  assert.equal(lock.packages[""]!.version, "0.1.232");
 });

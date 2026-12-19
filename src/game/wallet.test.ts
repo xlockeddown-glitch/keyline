@@ -1505,7 +1505,8 @@ test("a deal request cannot raise lamp coin, loot, or the topic-bonus key", asyn
   await syncPlayer(sql, "honest", snap({ cities }), "honest-phone");
   await syncPlayer(sql, "forged", snap({ cities }), "forged-phone");
   const topic = "science" as const;
-  const dealtAt = Date.now();
+  // Same UTC day as ledger created_at (for topicsSeenToday), at 16:30 UTC (10:30/11:30 AM Austin, outside Night Market and comet).
+  const dealtAt = new Date().setUTCHours(16, 30, 0, 0);
   const honest = await awardGrade(sql, "honest", "h1", { ...pay({ topic, dealtAt }), prevNonce: "" });
   const forged = await awardGrade(sql, "forged", "f1", {
     ...pay({ topic, dealtAt, streak: 80, loot: 1.1, charmDay: "", charmTopics: [] }),

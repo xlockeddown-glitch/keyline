@@ -1,0 +1,70 @@
+# Trivia current-events sources — batch 20261218 (weekly run)
+
+Bank: `src/game/banks/plus_20261218.ts`. Window: settled facts from 18 November 2026 through 18 December 2026 (mostly news since 11 December), each prompt time-anchored. Wikipedia pages fetched 18 Dec 2026 (America/Chicago); in-window hooks were first located on the Wikipedia Current events portal pages for the same dates. Every card was source-checked against the page text (the free-model cross-check cannot run; no keys).
+
+- [arts] Which film was No. 1 at the US box office for the weekend ending December 13, 2026? — **Zero A.D.: The Birth of Christ** — https://en.wikipedia.org/wiki/List_of_2026_box_office_number-one_films_in_the_United_States
+- [books] In December 2026, which shadow library search engine ceased operations after legal pressure? — **Anna's Archive** — https://en.wikipedia.org/wiki/Anna%27s_Archive
+- [books] In December 2026, what assumed event did Anna's Archive blame for losing access to its servers? — **An enforcement action** — https://en.wikipedia.org/wiki/Anna%27s_Archive
+- [games] In December 2026, plans were announced to merge Electronic Arts with which gaming company? — **Savvy Games Group** — https://en.wikipedia.org/wiki/2026_in_video_games
+- [games] In December 2026, who was named to lead the company formed by Electronic Arts' announced merger? — **Andrew Wilson** — https://en.wikipedia.org/wiki/2026_in_video_games
+- [games] In November 2026, which long-awaited game earned US$3.79 billion in day-one sales? — **Grand Theft Auto VI** — https://en.wikipedia.org/wiki/2026_in_video_games
+- [games] When Grand Theft Auto VI launched in November 2026, how long had it been since the previous entry? — **Thirteen years** — https://en.wikipedia.org/wiki/2026_in_video_games
+- [history] In December 2026, who became the world's oldest person after Ethel Caterham's death? — **Naomi Whitehead** — https://en.wikipedia.org/wiki/Ethel_Caterham
+- [history] How old was supercentenarian Ethel Caterham when she died in December 2026? — **117** — https://en.wikipedia.org/wiki/Ethel_Caterham
+- [history] Ethel Caterham, the world's oldest person until her death in December 2026, was from which country? — **England** — https://en.wikipedia.org/wiki/Ethel_Caterham
+- [history] Ethel Caterham, who died in December 2026, was the last surviving subject of which British monarch? — **Edward VII** — https://en.wikipedia.org/wiki/Ethel_Caterham
+- [history] In December 2026, which businessman bought the UK discount retailer Poundland? — **Salim Patel** — https://en.wikipedia.org/wiki/Poundland
+- [history] In November 2026, what happened to British variety store chain Poundland? — **Entered administration** — https://en.wikipedia.org/wiki/Poundland
+- [history] In December 2026, Poundland was bought by businessman Salim Patel, co-founder of which property group? — **Adhan** — https://en.wikipedia.org/wiki/Poundland
+- [music] Harvey Goldsmith, who died in December 2026, promoted which band's 2007 reunion at London's O2 Arena? — **Led Zeppelin** — https://en.wikipedia.org/wiki/Harvey_Goldsmith
+- [music] In December 2026, which artist's album Nitrous reached No. 1 on the Billboard 200? — **Don Toliver** — https://en.wikipedia.org/wiki/List_of_Billboard_200_number-one_albums_of_2026
+- [music] Which Redbone co-founder died in December 2026 at age 85? — **Pat Vegas** — https://en.wikipedia.org/wiki/Pat_Vegas
+- [music] Pat Vegas, who died in December 2026, was in Redbone, known for which 1974 single? — **Come and Get Your Love** — https://en.wikipedia.org/wiki/Pat_Vegas
+- [political] In December 2026, who won a seventh term as prime minister of Dominica? — **Roosevelt Skerrit** — https://en.wikipedia.org/wiki/2026_Dominican_general_election
+- [political] With its December 2026 win, how many consecutive elections had Dominica's ruling Labour Party won? — **Six** — https://en.wikipedia.org/wiki/2026_Dominican_general_election
+- [political] Which opposition party won four seats in Dominica's December 2026 general election? — **United Workers' Party** — https://en.wikipedia.org/wiki/2026_Dominican_general_election
+- [political] Which G20 member was not invited to the 2026 G20 Miami summit, held in December 2026? — **South Africa** — https://en.wikipedia.org/wiki/2026_G20_Miami_summit
+- [political] Which country did not endorse the Doral Declaration at the December 2026 G20 summit? — **Brazil** — https://en.wikipedia.org/wiki/2026_G20_Miami_summit
+- [political] Which U.K. prime minister attended his first G20 summit in Miami in December 2026? — **Andy Burnham** — https://en.wikipedia.org/wiki/2026_G20_Miami_summit
+- [political] At the December 2026 G20 summit, where did Donald Trump host a dinner for participants? — **Mar-a-Lago** — https://en.wikipedia.org/wiki/2026_G20_Miami_summit
+- [political] In December 2026, who was elected Vice President of Indonesia by the People's Consultative Assembly? — **Andi Amran Sulaiman** — https://en.wikipedia.org/wiki/2026_Indonesian_vice-presidential_election
+- [political] Whose resignation as Indonesia's vice president led to the special election held in December 2026? — **Gibran Rakabuming Raka** — https://en.wikipedia.org/wiki/2026_Indonesian_vice-presidential_election
+- [political] Before his December 2026 election as Indonesia's vice president, Amran Sulaiman led which ministry? — **Agriculture** — https://en.wikipedia.org/wiki/2026_Indonesian_vice-presidential_election
+- [political] Which Indonesian president nominated the candidates for the December 2026 vice-presidential election? — **Prabowo Subianto** — https://en.wikipedia.org/wiki/2026_Indonesian_vice-presidential_election
+- [political] Who won the presidential election held in Transnistria in December 2026? — **Vitali Neagu** — https://en.wikipedia.org/wiki/2026_Transnistrian_presidential_election
+- [political] Which term-limited president could not run in Transnistria's December 2026 election? — **Vadim Krasnoselsky** — https://en.wikipedia.org/wiki/2026_Transnistrian_presidential_election
+- [political] What post did Vitali Neagu hold when elected Transnistria's president in December 2026? — **Deputy prime minister** — https://en.wikipedia.org/wiki/2026_Transnistrian_presidential_election
+- [political] Which conglomerate backed Vitali Neagu in Transnistria's December 2026 presidential race? — **Sheriff** — https://en.wikipedia.org/wiki/2026_Transnistrian_presidential_election
+- [political] Which Belgian prime minister resigned in December 2026? — **Bart De Wever** — https://en.wikipedia.org/wiki/Bart_De_Wever
+- [political] Failed talks on what issue led Bart De Wever to resign as Belgian PM in December 2026? — **The budget** — https://en.wikipedia.org/wiki/Bart_De_Wever
+- [political] In what capacity did Bart De Wever stay on after resigning as Belgian PM in December 2026? — **Caretaker** — https://en.wikipedia.org/wiki/Bart_De_Wever
+- [political] In December 2026, who became the first woman to serve as Chief Minister of Gibraltar? — **Gemma Arias-Vasquez** — https://en.wikipedia.org/wiki/Gemma_Arias-Vasquez
+- [political] Whom did Gemma Arias-Vasquez succeed as Chief Minister of Gibraltar in December 2026? — **Fabian Picardo** — https://en.wikipedia.org/wiki/Gemma_Arias-Vasquez
+- [political] In December 2026, Gemma Arias-Vasquez was elected unopposed as leader of which political party? — **Gibraltar Socialist Labour Party** — https://en.wikipedia.org/wiki/Gemma_Arias-Vasquez
+- [political] Before becoming Gibraltar's Chief Minister in December 2026, Gemma Arias-Vasquez was minister for what? — **Health, Care and Business** — https://en.wikipedia.org/wiki/Gemma_Arias-Vasquez
+- [political] In December 2026, which Philippine vice president was convicted by the Senate in an impeachment trial? — **Sara Duterte** — https://en.wikipedia.org/wiki/Impeachment_trial_of_Sara_Duterte
+- [political] Who presided over Sara Duterte's impeachment trial that ended in December 2026? — **Francis Escudero** — https://en.wikipedia.org/wiki/Impeachment_trial_of_Sara_Duterte
+- [political] Besides removal, what penalty did the Philippine Senate impose on Sara Duterte in December 2026? — **Perpetual ban from public office** — https://en.wikipedia.org/wiki/Impeachment_trial_of_Sara_Duterte
+- [political] In December 2026, who was appointed as Morocco's first ambassador to Israel? — **Zineb Bentahila** — https://en.wikipedia.org/wiki/Israel%E2%80%93Morocco_relations
+- [political] In December 2026, King Mohammed VI appointed Morocco's first ambassador to which country? — **Israel** — https://en.wikipedia.org/wiki/Israel%E2%80%93Morocco_relations
+- [political] In December 2026, which UK prime minister announced plans to replace the House of Lords? — **Andy Burnham** — https://en.wikipedia.org/wiki/Reform_of_the_House_of_Lords
+- [science] In December 2026, which Australian company opened the Kangankunde mine in Malawi's Balaka District? — **Lindian Resources** — https://en.wikipedia.org/wiki/Mining_industry_of_Malawi
+- [science] In December 2026, a mine for which resource opened at Kangankunde in Malawi's Balaka District? — **Rare earths** — https://en.wikipedia.org/wiki/Mining_industry_of_Malawi
+- [sports] Who won the men's singles title at the 2026 BWF World Tour Finals in December 2026? — **Anders Antonsen** — https://en.wikipedia.org/wiki/2026_BWF_World_Tour_Finals
+- [sports] Who won the women's singles title at the 2026 BWF World Tour Finals in December 2026? — **Wang Zhiyi** — https://en.wikipedia.org/wiki/2026_BWF_World_Tour_Finals
+- [sports] Which pair won the men's doubles at the 2026 BWF World Tour Finals in December 2026? — **Kim Won-ho and Seo Seung-jae** — https://en.wikipedia.org/wiki/2026_BWF_World_Tour_Finals
+- [sports] In which Chinese city were the 2026 BWF World Tour Finals held in December 2026? — **Hangzhou** — https://en.wikipedia.org/wiki/2026_BWF_World_Tour_Finals
+- [sports] In December 2026, which club won the 2026 FIFA Intercontinental Cup? — **Paris Saint-Germain** — https://en.wikipedia.org/wiki/2026_FIFA_Intercontinental_Cup
+- [sports] In December 2026, which club lost the FIFA Intercontinental Cup final to Paris Saint-Germain? — **Mamelodi Sundowns** — https://en.wikipedia.org/wiki/2026_FIFA_Intercontinental_Cup
+- [sports] At the 2026 FIFA Intercontinental Cup, which Paris Saint-Germain player was named best player? — **Vitinha** — https://en.wikipedia.org/wiki/2026_FIFA_Intercontinental_Cup
+- [sports] In December 2026, which country hosted the final stages of the FIFA Intercontinental Cup? — **Qatar** — https://en.wikipedia.org/wiki/2026_FIFA_Intercontinental_Cup
+- [sports] At the December 2026 Grand Prix of Figure Skating Final, who won the senior men's singles title? — **Ilia Malinin** — https://en.wikipedia.org/wiki/2026%E2%80%9327_Grand_Prix_of_Figure_Skating_Final
+- [sports] In which Chinese city was the Grand Prix of Figure Skating Final held in December 2026? — **Chongqing** — https://en.wikipedia.org/wiki/2026%E2%80%9327_Grand_Prix_of_Figure_Skating_Final
+- [sports] Laurence Fournier Beaudry won ice dance at the December 2026 Grand Prix Final with which partner? — **Guillaume Cizeron** — https://en.wikipedia.org/wiki/2026%E2%80%9327_Grand_Prix_of_Figure_Skating_Final
+- [sports] At the 2027 PDC World Darts Championship in December 2026, who beat eighth seed James Wade 3–0? — **Beau Greaves** — https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship
+- [sports] In December 2026, Beau Greaves became the second woman to win a PDC World Championship match after whom? — **Fallon Sherrock** — https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship
+- [sports] In December 2026, the PDC World Darts Championship was held in which Alexandra Palace hall for the first time? — **Great Hall** — https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship
+- [sports] Who won the Heisman Trophy in December 2026? — **Jeremiah Smith** — https://en.wikipedia.org/wiki/Jeremiah_Smith_%28American_football%29
+- [sports] What position does Jeremiah Smith, winner of the 2026 Heisman Trophy, play? — **Wide receiver** — https://en.wikipedia.org/wiki/Jeremiah_Smith_%28American_football%29
+- [sports] Jeremiah Smith won the 2026 Heisman Trophy while playing for which college team? — **Ohio State Buckeyes** — https://en.wikipedia.org/wiki/Jeremiah_Smith_%28American_football%29
+- [sports] Alongside the Heisman Trophy, which award did Jeremiah Smith also win in 2026? — **Maxwell Award** — https://en.wikipedia.org/wiki/Jeremiah_Smith_%28American_football%29
